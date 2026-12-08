@@ -1,0 +1,41 @@
+# Local development only: the password below protects nothing but fictional data on your machine.
+name: country-document-submission
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: country_submissions
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: during first-time setup the server accepts only socket connections and is not ready yet.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d country_submissions"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      # Development enables header authentication, migrations on start, demo data and Swagger UI.
+      ASPNETCORE_ENVIRONMENT: Development
+      # The runtime image has no Kerberos library, so GSS encryption is not even attempted.
+      ConnectionStrings__Database: Host=postgres;Database=country_submissions;Username=postgres;Password=${POSTGRES_PASSWORD:-local-development-only};GSS Encryption Mode=Disable
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # The runtime image ships no curl or wget, so bash opens the connection itself.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health HTTP/1.0\r\n\r\n' >&3 && grep -q Healthy <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:

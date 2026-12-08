@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CountrySubmission.Domain\CountrySubmission.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\TestDocuments.cs" Link="TestDocuments.cs" />
+    <Using Include="CountrySubmission.TestSupport" />
+  </ItemGroup>
+
+</Project>
