@@ -140,14 +140,36 @@ Access is always limited to the country of the submission. Errors follow RFC 945
 
 ## Postman
 
-Import [postman/CountryDocumentSubmission.postman_collection.json](postman/CountryDocumentSubmission.postman_collection.json) into Postman. IDs are passed between requests automatically.
+1. Start the application with `docker compose up --build`.
+2. In Postman select **Import** and choose [postman/CountryDocumentSubmission.postman_collection.json](postman/CountryDocumentSubmission.postman_collection.json).
 
-| Folder | Use |
-|---|---|
-| 1. Switch user | Select the current user |
-| 2. Requests as the current user | All endpoints |
-| 3. Complete workflow | Automated run of the full process |
-| 4. Rules that must hold | Automated checks of rejected requests |
+### Business flow step by step
+
+To change the user, send the request with that name in folder **1. Switch user**. Then send the listed request from folder **2. Requests as the current user**. IDs are filled in automatically.
+
+| Step | User | Request in folder 2 | Expected result |
+|---|---|---|---|
+| 1 | Alice | Submissions / Create submission | `201`, status Draft |
+| 2 | Alice | Country decision / Upload document (generated PDF) | `200`, status Draft |
+| 3 | Alice | Country decision / Assign Reviewer | `200`, Bob is the Reviewer |
+| 4 | Alice | Country decision / Submit or resubmit for review | `200`, status PendingReview |
+| 5 | George | Country decision / Approve | `403`, George is not the assigned Reviewer |
+| 6 | Bob | Country decision / Return for revision | `200`, status ReturnedForRevision |
+| 7 | Elena | Country decision / Upload document (generated PDF) | `200`, an Editor from the same country continues the work |
+| 8 | Elena | Country decision / Submit or resubmit for review | `200`, status PendingReview |
+| 9 | Bob | Country decision / Approve | `200`, status Approved |
+| 10 | Alice | Country distribution / Complete distribution | `200`, status Completed |
+| 11 | Alice | History / List snapshots | Two versions, the second with `isApproved: true` |
+| 12 | Alice | History / Read audit trail | Nine actions with user, time and status change |
+
+If the Reviewer is unavailable after step 4 or 8, Alice can send **Withdraw from review**. The status returns to Draft and another Reviewer can be assigned.
+
+### Automated runs
+
+Right-click a folder, select **Run** and start the run. All tests should pass.
+
+- **3. Complete workflow**: the full process from creation to distribution
+- **4. Rules that must hold**: rejected requests, such as missing permissions and invalid transitions
 
 ## Example with curl
 
