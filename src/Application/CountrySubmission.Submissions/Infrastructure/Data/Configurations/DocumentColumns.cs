@@ -4,7 +4,6 @@ namespace CountrySubmission.Submissions.Infrastructure.Data.Configurations;
 
 internal static class DocumentColumns
 {
-    /// <summary>Private field that holds the bytes, so the entities never expose a mutable array.</summary>
     public const string ContentField = "_content";
 
     public const int MaxContentTypeLength = 100;

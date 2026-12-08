@@ -2,10 +2,6 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace CountrySubmission.IntegrationTests.Infrastructure;
 
-/// <summary>
-/// Holds requests just before they write until all competitors have arrived. By then each has read the same version
-/// and passed every check, so the collision happens on every run instead of by luck.
-/// </summary>
 public sealed class SaveBarrier : SaveChangesInterceptor
 {
     private TaskCompletionSource? _release;
@@ -30,7 +26,6 @@ public sealed class SaveBarrier : SaveChangesInterceptor
                 release.SetResult();
             }
 
-            // A competitor that fails before saving would otherwise leave the others waiting forever.
             await release.Task.WaitAsync(TimeSpan.FromSeconds(20), cancellationToken);
         }
 

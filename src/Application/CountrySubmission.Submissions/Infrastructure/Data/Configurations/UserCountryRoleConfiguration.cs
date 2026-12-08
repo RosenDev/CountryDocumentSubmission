@@ -15,7 +15,6 @@ internal sealed class UserCountryRoleConfiguration : IEntityTypeConfiguration<Us
         builder.HasOne<User>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Country>().WithMany().HasForeignKey(r => r.CountryId).OnDelete(DeleteBehavior.Restrict);
 
-        // Serves "all Reviewers of a country"; the primary key serves "does this user hold this role".
         builder.HasIndex(r => new { r.CountryId, r.Role });
     }
 }

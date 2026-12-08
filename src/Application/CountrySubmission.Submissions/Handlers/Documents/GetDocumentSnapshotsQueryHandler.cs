@@ -4,7 +4,7 @@ using CountrySubmission.Submissions.Infrastructure.Repositories;
 using CountrySubmission.Submissions.Services.Authorization;
 using MediatR;
 
-namespace CountrySubmission.Submissions.Integrations.Documents;
+namespace CountrySubmission.Submissions.Handlers.Documents;
 
 internal sealed class GetDocumentSnapshotsQueryHandler(SubmissionAccess access, ISubmissionReadRepository submissions)
     : IRequestHandler<GetDocumentSnapshotsQuery, IReadOnlyList<DocumentSnapshotDto>>

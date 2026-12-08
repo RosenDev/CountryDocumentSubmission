@@ -1,6 +1,5 @@
 namespace CountrySubmission.Submissions.Domain.Exceptions;
 
-/// <summary>Error codes specific to submissions. They are part of the public API contract.</summary>
 internal static class SubmissionErrorCodes
 {
     public const string InvalidWorkflowTransition = "invalid_workflow_transition";

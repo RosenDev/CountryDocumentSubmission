@@ -3,10 +3,6 @@ using CountrySubmission.Submissions.Contracts.Models;
 
 namespace CountrySubmission.Submissions.Contracts;
 
-/// <summary>
-/// Maps request bodies to commands. Required values are nullable in the requests so that a missing one is reported
-/// as missing; model validation has already rejected those by the time a mapping runs.
-/// </summary>
 public static class RequestMappingExtensions
 {
     public static CreateSubmissionCommand ToCommand(this CreateSubmissionRequest request) =>

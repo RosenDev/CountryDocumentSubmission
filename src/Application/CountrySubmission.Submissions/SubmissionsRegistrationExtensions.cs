@@ -10,18 +10,13 @@ using Microsoft.Extensions.Options;
 
 namespace CountrySubmission.Submissions;
 
-/// <summary>
-/// The only public type of this project. Everything else is internal and reached by sending the commands and queries
-/// of the Contracts project through the mediator.
-/// </summary>
-public static class SubmissionsExtensions
+public static class SubmissionsRegistrationExtensions
 {
     public static IServiceCollection AddSubmissions(this IServiceCollection services)
     {
         services.AddMediatR(configuration =>
-            configuration.RegisterServicesFromAssembly(typeof(SubmissionsExtensions).Assembly));
+            configuration.RegisterServicesFromAssembly(typeof(SubmissionsRegistrationExtensions).Assembly));
 
-        // No automatic retries: a workflow transition must be re-validated, not blindly replayed.
         services.AddDbContext<SubmissionDbContext>((provider, options) =>
             options.UseNpgsql(provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ConnectionString));
         services.AddHealthChecks().AddDbContextCheck<SubmissionDbContext>("database");
@@ -38,7 +33,6 @@ public static class SubmissionsExtensions
         return services;
     }
 
-    /// <summary>Prepares the database before the API accepts requests.</summary>
     public static async Task InitializeSubmissionsDatabaseAsync(
         this IServiceProvider services,
         CancellationToken cancellationToken = default)

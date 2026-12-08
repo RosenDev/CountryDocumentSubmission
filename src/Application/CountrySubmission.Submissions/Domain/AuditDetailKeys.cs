@@ -1,6 +1,5 @@
 namespace CountrySubmission.Submissions.Domain;
 
-/// <summary>Names used in <see cref="AuditEntry.Details"/>. Stored in the database, so they must stay stable.</summary>
 internal static class AuditDetailKeys
 {
     public const string FileName = "fileName";

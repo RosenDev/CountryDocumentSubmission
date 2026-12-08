@@ -10,35 +10,36 @@ using CountrySubmission.Submissions.Services.Authorization;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
-namespace CountrySubmission.Submissions.Integrations.Distributions;
+namespace CountrySubmission.Submissions.Handlers.Submissions;
 
-internal sealed class CompleteDistributionCommandHandler(
+internal sealed class SubmitForReviewCommandHandler(
     SubmissionAccess access,
     ISubmissionRepository submissions,
     ICountryRepository countries,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     TimeProvider timeProvider,
-    ILogger<CompleteDistributionCommandHandler> logger)
-    : IRequestHandler<CompleteDistributionCommand, SubmissionDto>
+    ILogger<SubmitForReviewCommandHandler> logger)
+    : IRequestHandler<SubmitForReviewCommand, SubmissionDto>
 {
-    public async Task<SubmissionDto> Handle(
-        CompleteDistributionCommand command,
-        CancellationToken cancellationToken)
+    public async Task<SubmissionDto> Handle(SubmitForReviewCommand command, CancellationToken cancellationToken)
     {
-        var submission = await submissions.GetAsync(command.SubmissionId, cancellationToken)
+        var submission = await submissions.GetWithDraftAsync(command.SubmissionId, cancellationToken)
             ?? throw new ResourceNotFoundException(nameof(Submission));
-        await access.EnsureCanChangeAsync(submission, SubmissionOperation.CompleteDistribution);
+        await access.EnsureCanChangeAsync(submission, SubmissionOperation.Submit);
 
-        var recipient = await countries.FindRecipientAsync(command.RecipientId, cancellationToken);
+        var reviewerRole = submission.AssignedReviewerId is { } reviewerId
+            ? await countries.FindRoleAsync(reviewerId, submission.CountryId, CountryRole.Reviewer, cancellationToken)
+            : null;
 
-        submission.CompleteDistribution(currentUser.Id, recipient, timeProvider.GetUtcNowInMicroseconds());
+        submission.SubmitForReview(currentUser.Id, reviewerRole, timeProvider.GetUtcNowInMicroseconds());
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
-            "Submission {SubmissionId} distributed to recipient {RecipientId}",
+            "Submission {SubmissionId} submitted for review as attempt {AttemptNumber}",
             submission.Id,
-            command.RecipientId);
+            submission.AttemptCount);
         return submission.ToDto();
     }
 }

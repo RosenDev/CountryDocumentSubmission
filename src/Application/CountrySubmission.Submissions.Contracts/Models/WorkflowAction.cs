@@ -1,6 +1,5 @@
 namespace CountrySubmission.Submissions.Contracts.Models;
 
-/// <summary>Everything a user can do to an existing submission.</summary>
 public enum WorkflowAction
 {
     UploadDocument,

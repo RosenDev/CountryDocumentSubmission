@@ -4,16 +4,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace CountrySubmission.Submissions.Infrastructure.Data.Migrations
 {
-    /// <summary>
-    /// Second line of defence for document and workflow history. These triggers also stop changes that bypass the
-    /// application, such as a manual UPDATE. A database owner can still disable them, so production access should
-    /// use a less privileged role.
-    /// </summary>
     internal partial class EnforceImmutableHistory : Migration
     {
         private static readonly string[] AppendOnlyTables = ["DocumentSnapshots", "AuditEntries", "Distributions"];
 
-        /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.Sql("""
@@ -34,7 +28,6 @@ namespace CountrySubmission.Submissions.Infrastructure.Data.Migrations
                     """);
             }
 
-            // An attempt is updated exactly once, when it is decided. What was submitted, and to whom, never changes.
             migrationBuilder.Sql("""
                 CREATE TRIGGER "TR_DecisionAttempts_NoDelete"
                 BEFORE DELETE OR TRUNCATE ON "DecisionAttempts"
@@ -62,10 +55,8 @@ namespace CountrySubmission.Submissions.Infrastructure.Data.Migrations
                 """);
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            // Dropping the function with CASCADE also drops every trigger that uses it.
             migrationBuilder.Sql("DROP FUNCTION reject_history_change() CASCADE;");
         }
     }

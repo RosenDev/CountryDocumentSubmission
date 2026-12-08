@@ -3,7 +3,6 @@ using CountrySubmission.Submissions.Domain;
 
 namespace CountrySubmission.UnitTests;
 
-/// <summary>Shared identities, and submissions brought to a given status through real domain calls.</summary>
 internal static class SubmissionBuilder
 {
     public static readonly Guid CountryId = Guid.NewGuid();

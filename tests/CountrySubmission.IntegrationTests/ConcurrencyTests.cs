@@ -9,7 +9,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CountrySubmission.IntegrationTests;
 
-/// <summary>Each race is repeated, because which request wins is up to the database.</summary>
 public sealed class ConcurrencyTests : IntegrationTest, IDisposable
 {
     private const int Rounds = 5;
@@ -176,7 +175,6 @@ public sealed class ConcurrencyTests : IntegrationTest, IDisposable
     [Fact]
     public async Task Stale_concurrency_token_alone_is_enough_to_reject_a_write()
     {
-        // Through the API the loser usually collides on the audit sequence first. This isolates the token.
         var ready = await ReadyToSubmitAsync();
 
         await Fixture.QueryDbAsync(async db =>
@@ -195,7 +193,6 @@ public sealed class ConcurrencyTests : IntegrationTest, IDisposable
 
     protected override ApiClient ClientFor(Guid userId) => new(_factory.CreateClient(), userId);
 
-    /// <summary>Runs the requests against each other, checks that exactly one wins, and returns its index.</summary>
     private async Task<int> RaceAsync(params Func<Task<HttpResponseMessage>>[] requests)
     {
         _barrier.Expect(requests.Length);

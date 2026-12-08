@@ -4,7 +4,6 @@ using CountrySubmission.Submissions.Domain.Exceptions;
 
 namespace CountrySubmission.Submissions.Domain;
 
-/// <summary>One round of review: which snapshot went to which Reviewer, and what they decided.</summary>
 internal sealed class DecisionAttempt
 {
     public const int MaxReturnReasonLength = 2000;
@@ -38,7 +37,6 @@ internal sealed class DecisionAttempt
 
     public int AttemptNumber { get; private set; }
 
-    /// <summary>The Reviewer at the time of submission. Later reassignments do not rewrite it.</summary>
     public Guid AssignedReviewerId { get; private set; }
 
     public Guid SubmittedBy { get; private set; }
@@ -93,7 +91,6 @@ internal sealed class DecisionAttempt
                 $"A return reason of 1 to {MaxReturnReasonLength} characters is required.");
         }
 
-        // PostgreSQL text cannot hold NUL, and other control codes have no place in a reason.
         if (trimmed.Any(c => char.IsControl(c) && c is not ('\r' or '\n' or '\t')))
         {
             throw new InvalidInputException(

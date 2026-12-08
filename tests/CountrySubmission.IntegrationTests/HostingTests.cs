@@ -68,6 +68,8 @@ public sealed class HostingTests(ApiFixture fixture) : IntegrationTest(fixture)
             .SelectMany(path => path.Value.EnumerateObject())
             .ToList();
         Assert.Equal(16, operations.Count);
+        Assert.All(operations, operation =>
+            Assert.False(string.IsNullOrWhiteSpace(operation.Value.GetProperty("summary").GetString())));
         Assert.All(operations, operation => Assert.Contains(
             operation.Value.GetProperty("responses").EnumerateObject(),
             response => response.Name is "200" or "201" && response.Value.TryGetProperty("content", out _)));
@@ -80,15 +82,12 @@ public sealed class HostingTests(ApiFixture fixture) : IntegrationTest(fixture)
     [Fact]
     public async Task Oversized_upload_without_a_declared_length_is_cut_off_by_the_server()
     {
-        // Needs a real Kestrel server: the in-memory test server does not enforce body limits.
         var id = (await Alice.CreateAsync(DemoData.Bulgaria).ReadSubmissionAsync()).Id;
         await using var kestrel = Fixture.Factory.WithWebHostBuilder(_ => { });
         kestrel.UseKestrel(0);
         kestrel.StartServer();
         var alice = new ApiClient(kestrel.CreateClient(), DemoData.Alice);
 
-        // A plain socket, because HttpClient does not read the response until it has sent the whole body.
-        // This announces a 64 MB chunk, sends just over the limit, and expects an answer without sending the rest.
         using var tcp = new TcpClient();
         await tcp.ConnectAsync(alice.Http.BaseAddress!.Host, alice.Http.BaseAddress.Port);
         await using var stream = tcp.GetStream();
@@ -111,7 +110,6 @@ public sealed class HostingTests(ApiFixture fixture) : IntegrationTest(fixture)
         Assert.Equal("HTTP/1.1 413 Payload Too Large", statusLine);
         Assert.Null((await Alice.GetAsync(id)).DraftDocument);
 
-        // Chunked encoding itself is fine as long as the document is within the limit.
         alice.Http.DefaultRequestHeaders.TransferEncodingChunked = true;
         await alice.UploadAsync(id, TestDocuments.PdfOfSize(10 * 1024 * 1024)).ReadSubmissionAsync();
     }

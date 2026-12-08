@@ -1,7 +1,5 @@
 namespace CountrySubmission.IntegrationTests.Infrastructure;
 
-// Written separately from the production DTOs on purpose: renaming a JSON property must break a test.
-
 public sealed record SubmissionBody(
     Guid Id,
     Guid CountryId,

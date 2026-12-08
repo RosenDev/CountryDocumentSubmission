@@ -59,7 +59,6 @@ internal sealed class SubmissionConfiguration : IEntityTypeConfiguration<Submiss
             .HasForeignKey(a => a.SubmissionId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Composite keys: these references can only point at rows that belong to this very submission.
         builder.HasOne<DecisionAttempt>()
             .WithMany()
             .HasForeignKey(s => new { s.Id, s.CurrentDecisionAttemptId })
@@ -72,7 +71,6 @@ internal sealed class SubmissionConfiguration : IEntityTypeConfiguration<Submiss
             .HasPrincipalKey(s => new { s.SubmissionId, s.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
-        // List queries: "my submissions" as Editor or Reviewer, and by country, each optionally by status.
         builder.HasIndex(s => new { s.EditorId, s.Status });
         builder.HasIndex(s => new { s.AssignedReviewerId, s.Status });
         builder.HasIndex(s => new { s.CountryId, s.Status });

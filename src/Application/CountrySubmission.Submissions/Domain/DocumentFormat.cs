@@ -2,7 +2,6 @@ using System.IO.Compression;
 
 namespace CountrySubmission.Submissions.Domain;
 
-/// <summary>A supported file format and the checks that prove a file really has that format.</summary>
 internal sealed class DocumentFormat
 {
     private const int MaxDocxEntries = 5_000;
@@ -39,10 +38,6 @@ internal sealed class DocumentFormat
 
     private static bool LooksLikePdf(byte[] content) => content.AsSpan().StartsWith("%PDF-"u8);
 
-    /// <summary>
-    /// A DOCX is a ZIP package with known parts. Only the central countries is read and no entry is ever
-    /// decompressed, so a "zip bomb" cannot expand here.
-    /// </summary>
     private static bool LooksLikeDocx(byte[] content)
     {
         if (!content.AsSpan().StartsWith("PK\u0003\u0004"u8))
@@ -57,7 +52,6 @@ internal sealed class DocumentFormat
             return archive.Entries.Count <= MaxDocxEntries
                 && archive.GetEntry("[Content_Types].xml") is not null
                 && archive.GetEntry("word/document.xml") is not null
-                // Macro-enabled documents renamed to .docx are not plain documents.
                 && archive.GetEntry("word/vbaProject.bin") is null;
         }
         catch (Exception exception) when (exception is InvalidDataException or IOException or ArgumentException)

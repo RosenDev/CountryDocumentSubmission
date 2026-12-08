@@ -16,7 +16,6 @@ public static class HttpResponseExtensions
     public static async Task<SubmissionBody> ReadSubmissionAsync(this Task<HttpResponseMessage> request) =>
         await (await request).ReadOkAsync<SubmissionBody>();
 
-    /// <summary>Checks status and error code, and that the body is a proper problem document.</summary>
     public static async Task<ProblemBody> ShouldFailAsync(
         this Task<HttpResponseMessage> request,
         HttpStatusCode status,

@@ -6,7 +6,6 @@ using static CountrySubmission.UnitTests.SubmissionBuilder;
 
 namespace CountrySubmission.UnitTests;
 
-/// <summary>Every combination of status and action, executed against the real aggregate.</summary>
 public sealed class WorkflowTransitionTests
 {
     private static readonly Dictionary<(SubmissionStatus, WorkflowAction), SubmissionStatus> Expected = new()

@@ -4,7 +4,7 @@ using CountrySubmission.Submissions.Infrastructure.Repositories;
 using CountrySubmission.Submissions.Services.Authorization;
 using MediatR;
 
-namespace CountrySubmission.Submissions.Integrations.Submissions;
+namespace CountrySubmission.Submissions.Handlers.Submissions;
 
 internal sealed class GetDecisionAttemptsQueryHandler(SubmissionAccess access, ISubmissionReadRepository submissions)
     : IRequestHandler<GetDecisionAttemptsQuery, IReadOnlyList<DecisionAttemptDto>>

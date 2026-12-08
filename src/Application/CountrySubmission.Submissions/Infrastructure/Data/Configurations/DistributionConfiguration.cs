@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace CountrySubmission.Submissions.Infrastructure.Data.Configurations;
 
-/// <summary>The one-to-one relationship in <see cref="SubmissionConfiguration"/> makes SubmissionId unique.</summary>
 internal sealed class DistributionConfiguration : IEntityTypeConfiguration<Distribution>
 {
     public void Configure(EntityTypeBuilder<Distribution> builder)

@@ -6,10 +6,6 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace CountrySubmission.Submissions.Services.Authorization;
 
-/// <summary>
-/// The one place that turns an authorization decision into an outcome. Changes are answered with "forbidden"; reads
-/// hide submissions the user cannot see behind "not found".
-/// </summary>
 internal sealed class SubmissionAccess(
     IAuthorizationService authorizationService,
     ISubmissionReadRepository submissions,
@@ -42,14 +38,12 @@ internal sealed class SubmissionAccess(
             throw new ResourceNotFoundException(nameof(Submission));
         }
 
-        // The user already knows the submission exists, so there is nothing left to hide.
         if (!await IsAllowedAsync(resource, operation))
         {
             throw new AccessDeniedException();
         }
     }
 
-    /// <summary>Creating submissions and choosing Reviewers or recipients are Editor tasks, per country.</summary>
     public async Task EnsureIsEditorAsync(Guid countryId, CancellationToken cancellationToken)
     {
         var role = await countries.FindRoleAsync(currentUser.Id, countryId, CountryRole.Editor, cancellationToken);

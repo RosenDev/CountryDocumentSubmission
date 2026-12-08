@@ -5,7 +5,7 @@ using CountrySubmission.Submissions.Infrastructure.Repositories;
 using CountrySubmission.Submissions.Services.Authorization;
 using MediatR;
 
-namespace CountrySubmission.Submissions.Integrations.Reviewers;
+namespace CountrySubmission.Submissions.Handlers.Reviewers;
 
 internal sealed class GetEligibleReviewersQueryHandler(
     SubmissionAccess access,
@@ -19,7 +19,6 @@ internal sealed class GetEligibleReviewersQueryHandler(
     {
         await access.EnsureIsEditorAsync(query.CountryId, cancellationToken);
 
-        // Editors cannot review their own submissions, so the caller is never an eligible choice.
         return await countries.ListReviewersAsync(query.CountryId, currentUser.Id, cancellationToken);
     }
 }

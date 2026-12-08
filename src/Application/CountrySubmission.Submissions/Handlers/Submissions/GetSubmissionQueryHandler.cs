@@ -8,7 +8,7 @@ using CountrySubmission.Submissions.Services;
 using CountrySubmission.Submissions.Services.Authorization;
 using MediatR;
 
-namespace CountrySubmission.Submissions.Integrations.Submissions;
+namespace CountrySubmission.Submissions.Handlers.Submissions;
 
 internal sealed class GetSubmissionQueryHandler(
     SubmissionAccess access,
@@ -37,7 +37,6 @@ internal sealed class GetSubmissionQueryHandler(
         var model = await submissions.FindDetailsAsync(query.SubmissionId, cancellationToken)
             ?? throw new ResourceNotFoundException(nameof(Submission));
 
-        // Read access implies being either the owning Editor or the assigned Reviewer, and nobody can be both.
         var isOwner = model.Submission.EditorId == currentUser.Id;
         var actions = (isOwner ? EditorActions : ReviewerActions).Where(action => IsAvailable(model, action)).ToList();
 

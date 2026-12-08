@@ -6,7 +6,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddConfigurationOptions();
 builder.Services.AddInfrastructure(builder.Environment);
-builder.Services.AddOpenApi(options => options.DescribeApi());
 builder.Services.AddSubmissions();
 
 var app = builder.Build();

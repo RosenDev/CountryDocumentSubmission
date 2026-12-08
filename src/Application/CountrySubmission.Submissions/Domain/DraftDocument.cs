@@ -1,6 +1,5 @@
 namespace CountrySubmission.Submissions.Domain;
 
-/// <summary>The Editor's working copy. Mutable by design; history lives in <see cref="DocumentSnapshot"/>.</summary>
 internal sealed class DraftDocument
 {
     private byte[] _content = [];

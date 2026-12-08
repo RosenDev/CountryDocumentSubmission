@@ -1,6 +1,7 @@
+using System.ComponentModel;
+
 namespace CountrySubmission.Submissions.Contracts.Models;
 
-/// <summary>Workflow state of a submission. Returned by every command and by the list.</summary>
 public record SubmissionDto
 {
     public required Guid Id { get; init; }
@@ -9,7 +10,7 @@ public record SubmissionDto
 
     public required SubmissionStatus Status { get; init; }
 
-    /// <summary>The step awaiting action, or null once the whole process is complete.</summary>
+    [Description("The step awaiting action, or null once the whole process is complete.")]
     public required WorkflowStep? CurrentStep { get; init; }
 
     public required Guid EditorId { get; init; }

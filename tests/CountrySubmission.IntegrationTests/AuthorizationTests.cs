@@ -66,7 +66,6 @@ public sealed class AuthorizationTests(ApiFixture fixture) : IntegrationTest(fix
         await Maria.CreateAsync(DemoData.Bulgaria).ShouldFailAsync(HttpStatusCode.Forbidden, "forbidden");
         await Alice.CreateAsync(Guid.NewGuid()).ShouldFailAsync(HttpStatusCode.Forbidden, "forbidden");
 
-        // Elena is an Editor in Bulgaria but only a Reviewer in Germany.
         await Elena.CreateAsync(DemoData.Bulgaria).ReadSubmissionAsync();
         await Elena.CreateAsync(DemoData.Germany).ShouldFailAsync(HttpStatusCode.Forbidden, "forbidden");
     }
@@ -89,7 +88,6 @@ public sealed class AuthorizationTests(ApiFixture fixture) : IntegrationTest(fix
     {
         var pending = await PendingReviewAsync();
 
-        // Unassigned Reviewer, foreign Reviewer, Editor with both roles, the owner, and a foreign Editor.
         foreach (var user in new[] { George, John, Elena, Alice, Maria })
         {
             await user.ApproveAsync(pending.Id, pending.CurrentDecisionAttemptId)
@@ -108,7 +106,6 @@ public sealed class AuthorizationTests(ApiFixture fixture) : IntegrationTest(fix
         var draft = await ReadyToSubmitAsync();
         var approved = await ApprovedAsync();
 
-        // Elena is also an Editor in Bulgaria, but does not own these submissions.
         foreach (var user in new[] { Bob, George, Elena, Maria, John })
         {
             await user.UploadAsync(draft.Id, TestDocuments.Pdf("X")).ShouldFailAsync(HttpStatusCode.Forbidden, "forbidden");
@@ -196,7 +193,6 @@ public sealed class AuthorizationTests(ApiFixture fixture) : IntegrationTest(fix
     [Fact]
     public async Task Role_in_another_country_does_not_help()
     {
-        // An Editor who moved from Bulgaria to Germany keeps no access to the Bulgarian submission.
         var editorId = await Fixture.CreateUserAsync(
             (DemoData.Bulgaria, CountryRole.Editor),
             (DemoData.Germany, CountryRole.Editor));
@@ -238,7 +234,7 @@ public sealed class AuthorizationTests(ApiFixture fixture) : IntegrationTest(fix
         var reviewerIds = reviewers.Select(r => r.Id).ToList();
         Assert.Contains(DemoData.Bob, reviewerIds);
         Assert.Contains(DemoData.George, reviewerIds);
-        Assert.DoesNotContain(DemoData.Elena, reviewerIds); // a Reviewer too, but never of Elena's own submissions
+        Assert.DoesNotContain(DemoData.Elena, reviewerIds);
         Assert.DoesNotContain(DemoData.John, reviewerIds);
         Assert.DoesNotContain(DemoData.Alice, reviewerIds);
 

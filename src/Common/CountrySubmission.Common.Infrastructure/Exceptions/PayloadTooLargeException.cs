@@ -1,6 +1,5 @@
 namespace CountrySubmission.Common.Infrastructure.Exceptions;
 
-/// <summary>The uploaded document is larger than allowed.</summary>
 public sealed class PayloadTooLargeException(long maxSizeInBytes)
     : AppException(
         ErrorCodes.DocumentTooLarge,

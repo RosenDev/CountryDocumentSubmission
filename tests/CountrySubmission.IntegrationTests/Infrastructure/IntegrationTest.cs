@@ -2,7 +2,6 @@ using CountrySubmission.Submissions.Infrastructure.Data;
 
 namespace CountrySubmission.IntegrationTests.Infrastructure;
 
-/// <summary>Base class with the demo users and shortcuts that reach a given status through the public API.</summary>
 public abstract class IntegrationTest(ApiFixture fixture)
 {
     protected ApiFixture Fixture { get; } = fixture;
@@ -21,7 +20,6 @@ public abstract class IntegrationTest(ApiFixture fixture)
 
     protected virtual ApiClient ClientFor(Guid userId) => Fixture.ClientFor(userId);
 
-    /// <summary>Owned by Alice in Bulgaria, with document "A" and Bob assigned.</summary>
     protected async Task<SubmissionBody> ReadyToSubmitAsync()
     {
         var submission = await Alice.CreateAsync(DemoData.Bulgaria).ReadSubmissionAsync();

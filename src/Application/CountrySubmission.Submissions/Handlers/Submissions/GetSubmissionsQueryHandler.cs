@@ -4,7 +4,7 @@ using CountrySubmission.Submissions.Contracts.Queries;
 using CountrySubmission.Submissions.Infrastructure.Repositories;
 using MediatR;
 
-namespace CountrySubmission.Submissions.Integrations.Submissions;
+namespace CountrySubmission.Submissions.Handlers.Submissions;
 
 internal sealed class GetSubmissionsQueryHandler(ISubmissionReadRepository submissions, ICurrentUser currentUser)
     : IRequestHandler<GetSubmissionsQuery, PagedResult<SubmissionDto>>

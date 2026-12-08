@@ -6,7 +6,6 @@ using Npgsql;
 
 namespace CountrySubmission.IntegrationTests;
 
-/// <summary>What protects history when somebody bypasses the API and the domain model.</summary>
 [Collection(ExclusiveDatabaseCollection.Name)]
 public sealed class HistoryProtectionTests(ApiFixture fixture) : IntegrationTest(fixture)
 {
@@ -119,7 +118,6 @@ public sealed class HistoryProtectionTests(ApiFixture fixture) : IntegrationTest
     {
         var completed = await CompletedAsync();
 
-        // Only a superuser can do this: it switches all triggers off for one session.
         await Fixture.ExecuteSqlAsync($"""
             SET session_replication_role = replica;
             UPDATE "DocumentSnapshots" SET "Content" = overlay("Content" placing '\x00'::bytea from 10)

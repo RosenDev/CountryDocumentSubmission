@@ -1,0 +1,3322 @@
+{
+  "info": {
+    "name": "Country Document Submission API",
+    "description": "Start the API with `docker compose up --build`.\n\n- **Folder 1** switches the current user with one click.\n- **Folder 2** has every endpoint, sent as the current user. IDs are filled in automatically.\n- **Folder 3** runs the complete workflow and checks it.\n- **Folder 4** checks what must be refused.\n\nThe Test Results tab shows which user sent each request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-User-Id",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{userId}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const names = {",
+          "    '20000000-0000-0000-0000-000000000001': 'Alice (BG Editor)',",
+          "    '20000000-0000-0000-0000-000000000002': 'Bob (BG Reviewer)',",
+          "    '20000000-0000-0000-0000-000000000003': 'George (BG Reviewer)',",
+          "    '20000000-0000-0000-0000-000000000004': 'Maria (DE Editor)',",
+          "    '20000000-0000-0000-0000-000000000005': 'John (DE Reviewer)',",
+          "    '20000000-0000-0000-0000-000000000006': 'Elena (BG Editor, BG Reviewer, DE Reviewer)',",
+          "};",
+          "const sender = names[pm.request.headers.get('X-User-Id')];",
+          "const title = sender ? `No server error (sent as ${sender})` : 'No server error';",
+          "pm.test(title, () => pm.expect(pm.response.code).to.be.below(500));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "20000000-0000-0000-0000-000000000001",
+      "type": "string"
+    },
+    {
+      "key": "alice",
+      "value": "20000000-0000-0000-0000-000000000001",
+      "type": "string"
+    },
+    {
+      "key": "bob",
+      "value": "20000000-0000-0000-0000-000000000002",
+      "type": "string"
+    },
+    {
+      "key": "george",
+      "value": "20000000-0000-0000-0000-000000000003",
+      "type": "string"
+    },
+    {
+      "key": "maria",
+      "value": "20000000-0000-0000-0000-000000000004",
+      "type": "string"
+    },
+    {
+      "key": "john",
+      "value": "20000000-0000-0000-0000-000000000005",
+      "type": "string"
+    },
+    {
+      "key": "elena",
+      "value": "20000000-0000-0000-0000-000000000006",
+      "type": "string"
+    },
+    {
+      "key": "bulgaria",
+      "value": "10000000-0000-0000-0000-000000000001",
+      "type": "string"
+    },
+    {
+      "key": "germany",
+      "value": "10000000-0000-0000-0000-000000000002",
+      "type": "string"
+    },
+    {
+      "key": "sofiaArchive",
+      "value": "30000000-0000-0000-0000-000000000001",
+      "type": "string"
+    },
+    {
+      "key": "plovdivOffice",
+      "value": "30000000-0000-0000-0000-000000000002",
+      "type": "string"
+    },
+    {
+      "key": "berlinArchive",
+      "value": "30000000-0000-0000-0000-000000000003",
+      "type": "string"
+    },
+    {
+      "key": "submissionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "attemptId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "snapshotId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "flowSubmissionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "flowAttemptId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "flowSnapshotId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ruleSubmissionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ruleAttemptId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "uploadBody",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Switch user",
+      "item": [
+        {
+          "name": "Alice (BG Editor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions"
+              ]
+            },
+            "description": "Makes Alice the current user for folder 2 and lists the submissions Alice can see.",
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{alice}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('userId', pm.collectionVariables.get('alice'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Folder 2 now sends requests as Alice', () => pm.expect(pm.collectionVariables.get('userId')).to.eql('20000000-0000-0000-0000-000000000001'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bob (BG Reviewer)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions"
+              ]
+            },
+            "description": "Makes Bob the current user for folder 2 and lists the submissions Bob can see.",
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{bob}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('userId', pm.collectionVariables.get('bob'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Folder 2 now sends requests as Bob', () => pm.expect(pm.collectionVariables.get('userId')).to.eql('20000000-0000-0000-0000-000000000002'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "George (BG Reviewer)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions"
+              ]
+            },
+            "description": "Makes George the current user for folder 2 and lists the submissions George can see.",
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{george}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('userId', pm.collectionVariables.get('george'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Folder 2 now sends requests as George', () => pm.expect(pm.collectionVariables.get('userId')).to.eql('20000000-0000-0000-0000-000000000003'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Maria (DE Editor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions"
+              ]
+            },
+            "description": "Makes Maria the current user for folder 2 and lists the submissions Maria can see.",
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{maria}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('userId', pm.collectionVariables.get('maria'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Folder 2 now sends requests as Maria', () => pm.expect(pm.collectionVariables.get('userId')).to.eql('20000000-0000-0000-0000-000000000004'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "John (DE Reviewer)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions"
+              ]
+            },
+            "description": "Makes John the current user for folder 2 and lists the submissions John can see.",
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{john}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('userId', pm.collectionVariables.get('john'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Folder 2 now sends requests as John', () => pm.expect(pm.collectionVariables.get('userId')).to.eql('20000000-0000-0000-0000-000000000005'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Elena (BG Editor, BG Reviewer, DE Reviewer)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions"
+              ]
+            },
+            "description": "Makes Elena the current user for folder 2 and lists the submissions Elena can see.",
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{elena}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('userId', pm.collectionVariables.get('elena'));",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Folder 2 now sends requests as Elena', () => pm.expect(pm.collectionVariables.get('userId')).to.eql('20000000-0000-0000-0000-000000000006'));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Send one of these to become that user. Every request in folder 2 is then sent as that user. The role is not part of the request: the server looks it up."
+    },
+    {
+      "name": "2. Requests as the current user",
+      "item": [
+        {
+          "name": "Submissions",
+          "item": [
+            {
+              "name": "Create submission",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions"
+                  ]
+                },
+                "description": "Saves the new ID in submissionId, which all other requests in this folder use.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"countryId\": \"{{bulgaria}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code < 300) { pm.collectionVariables.set('submissionId', pm.response.json().id); }"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "List my submissions",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions?page=1&pageSize=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "20"
+                    },
+                    {
+                      "key": "status",
+                      "value": "PendingReview",
+                      "disabled": true
+                    },
+                    {
+                      "key": "countryId",
+                      "value": "{{bulgaria}}",
+                      "disabled": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get submission",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}"
+                  ]
+                },
+                "description": "availableActions shows what the current user can do next."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 200 && pm.response.json().currentDecisionAttemptId) {",
+                      "    pm.collectionVariables.set('attemptId', pm.response.json().currentDecisionAttemptId);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Country decision",
+          "item": [
+            {
+              "name": "Upload document (generated PDF)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "multipart/form-data; boundary=postman-upload"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}/document",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}",
+                    "document"
+                  ]
+                },
+                "description": "Creates a small PDF in the pre-request script, different each time.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{uploadBody}}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const fileName = \"decision.pdf\";",
+                      "const content = `%PDF-1.4\\n% Generated ${new Date().toISOString()}\\n%%EOF\\n`;",
+                      "pm.collectionVariables.set('uploadBody', [",
+                      "    '--postman-upload',",
+                      "    `Content-Disposition: form-data; name=\"file\"; filename=\"${fileName}\"`,",
+                      "    '',",
+                      "    content,",
+                      "    '--postman-upload--',",
+                      "    ''",
+                      "].join('\\r\\n'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Upload document (choose a file)",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}/document",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}",
+                    "document"
+                  ]
+                },
+                "description": "Open Body and select a PDF or DOCX of up to 10 MB. Samples are in docs/samples.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": "docs/samples/decision-v1.pdf"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Download draft",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}/document",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}",
+                    "document"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "List eligible Reviewers",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/countries/{{bulgaria}}/reviewers",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "countries",
+                    "{{bulgaria}}",
+                    "reviewers"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Assign Reviewer",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}/reviewer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}",
+                    "reviewer"
+                  ]
+                },
+                "description": "Replace {{bob}} with {{george}} or {{elena}} to assign someone else.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reviewerId\": \"{{bob}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Submit or resubmit for review",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}/submit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}",
+                    "submit"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code < 300) { pm.collectionVariables.set('attemptId', pm.response.json().currentDecisionAttemptId); }"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Approve",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}",
+                    "approve"
+                  ]
+                },
+                "description": "Switch to the assigned Reviewer first.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decisionAttemptId\": \"{{attemptId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Return for revision",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}/return",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}",
+                    "return"
+                  ]
+                },
+                "description": "Switch to the assigned Reviewer first.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decisionAttemptId\": \"{{attemptId}}\",\n  \"reason\": \"Required information is missing.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Country distribution",
+          "item": [
+            {
+              "name": "List recipients",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/countries/{{bulgaria}}/recipients",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "countries",
+                    "{{bulgaria}}",
+                    "recipients"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Complete distribution",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}/distribution",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}",
+                    "distribution"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"recipientId\": \"{{sofiaArchive}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "History",
+          "item": [
+            {
+              "name": "List snapshots",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}/snapshots",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}",
+                    "snapshots"
+                  ]
+                },
+                "description": "Saves the latest snapshot for the download request."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 200 && pm.response.json().length > 0) {",
+                      "    pm.collectionVariables.set('snapshotId', pm.response.json().at(-1).id);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Download snapshot",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}/snapshots/{{snapshotId}}/content",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}",
+                    "snapshots",
+                    "{{snapshotId}}",
+                    "content"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "List decision attempts",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}/decision-attempts",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}",
+                    "decision-attempts"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Read audit trail",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}/audit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}",
+                    "audit"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "All endpoints. They use the user selected in folder 1 and the submission created last. IDs are filled in automatically."
+    },
+    {
+      "name": "3. Complete workflow (run this folder)",
+      "item": [
+        {
+          "name": "01 Alice creates a submission",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{alice}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"countryId\": \"{{bulgaria}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) { pm.collectionVariables.set('flowSubmissionId', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Alice uploads version A",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data; boundary=postman-upload"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/submissions/{{flowSubmissionId}}/document",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions",
+                "{{flowSubmissionId}}",
+                "document"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{alice}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{uploadBody}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fileName = \"decision.pdf\";",
+                  "const content = \"%PDF-1.4\\n% Version A\\n%%EOF\\n\";",
+                  "pm.collectionVariables.set('uploadBody', [",
+                  "    '--postman-upload',",
+                  "    `Content-Disposition: form-data; name=\"file\"; filename=\"${fileName}\"`,",
+                  "    '',",
+                  "    content,",
+                  "    '--postman-upload--',",
+                  "    ''",
+                  "].join('\\r\\n'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Submission is Draft', () => pm.expect(pm.response.json().status).to.eql('Draft'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Alice looks for a Reviewer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/countries/{{bulgaria}}/reviewers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "countries",
+                "{{bulgaria}}",
+                "reviewers"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{alice}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Bob is eligible', () => pm.expect(pm.response.json().map(r => r.id)).to.include(pm.collectionVariables.get('bob')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Alice assigns Bob",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions/{{flowSubmissionId}}/reviewer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions",
+                "{{flowSubmissionId}}",
+                "reviewer"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{alice}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewerId\": \"{{bob}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Submission is Draft', () => pm.expect(pm.response.json().status).to.eql('Draft'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 Alice submits for review",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions/{{flowSubmissionId}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions",
+                "{{flowSubmissionId}}",
+                "submit"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{alice}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Submission is PendingReview', () => pm.expect(pm.response.json().status).to.eql('PendingReview'));",
+                  "if (pm.response.code < 300) { pm.collectionVariables.set('flowAttemptId', pm.response.json().currentDecisionAttemptId); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 Bob returns it",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions/{{flowSubmissionId}}/return",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions",
+                "{{flowSubmissionId}}",
+                "return"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{bob}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decisionAttemptId\": \"{{flowAttemptId}}\",\n  \"reason\": \"Missing information\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Submission is ReturnedForRevision', () => pm.expect(pm.response.json().status).to.eql('ReturnedForRevision'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 Alice uploads version B",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data; boundary=postman-upload"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/submissions/{{flowSubmissionId}}/document",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions",
+                "{{flowSubmissionId}}",
+                "document"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{alice}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{uploadBody}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fileName = \"decision-v2.pdf\";",
+                  "const content = \"%PDF-1.4\\n% Version B\\n%%EOF\\n\";",
+                  "pm.collectionVariables.set('uploadBody', [",
+                  "    '--postman-upload',",
+                  "    `Content-Disposition: form-data; name=\"file\"; filename=\"${fileName}\"`,",
+                  "    '',",
+                  "    content,",
+                  "    '--postman-upload--',",
+                  "    ''",
+                  "].join('\\r\\n'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Submission is ReturnedForRevision', () => pm.expect(pm.response.json().status).to.eql('ReturnedForRevision'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 Alice resubmits",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions/{{flowSubmissionId}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions",
+                "{{flowSubmissionId}}",
+                "submit"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{alice}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Submission is PendingReview', () => pm.expect(pm.response.json().status).to.eql('PendingReview'));",
+                  "pm.test('A new attempt was created', () => pm.expect(pm.response.json().currentDecisionAttemptId).to.not.eql(pm.collectionVariables.get('flowAttemptId')));",
+                  "if (pm.response.code < 300) { pm.collectionVariables.set('flowAttemptId', pm.response.json().currentDecisionAttemptId); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 Bob approves",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions/{{flowSubmissionId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions",
+                "{{flowSubmissionId}}",
+                "approve"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{bob}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decisionAttemptId\": \"{{flowAttemptId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Submission is Approved', () => pm.expect(pm.response.json().status).to.eql('Approved'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 Alice distributes it",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions/{{flowSubmissionId}}/distribution",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions",
+                "{{flowSubmissionId}}",
+                "distribution"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{alice}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipientId\": \"{{sofiaArchive}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Submission is Completed', () => pm.expect(pm.response.json().status).to.eql('Completed'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 Both versions are kept",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions/{{flowSubmissionId}}/snapshots",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions",
+                "{{flowSubmissionId}}",
+                "snapshots"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{alice}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const snapshots = pm.response.json();",
+                  "pm.test('There are two versions', () => pm.expect(snapshots.map(s => s.version)).to.eql([1, 2]));",
+                  "pm.test('Version 2 is the approved one', () => pm.expect(snapshots.map(s => s.isApproved)).to.eql([false, true]));",
+                  "pm.collectionVariables.set('flowSnapshotId', snapshots[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 Version A is unchanged",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions/{{flowSubmissionId}}/snapshots/{{flowSnapshotId}}/content",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions",
+                "{{flowSubmissionId}}",
+                "snapshots",
+                "{{flowSnapshotId}}",
+                "content"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{alice}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Content is version A', () => pm.expect(pm.response.text()).to.include('Version A'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 Both review rounds are kept",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions/{{flowSubmissionId}}/decision-attempts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions",
+                "{{flowSubmissionId}}",
+                "decision-attempts"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{bob}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returned, then approved', () => pm.expect(pm.response.json().map(a => a.outcome)).to.eql(['Returned', 'Approved']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 The audit trail is complete",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/submissions/{{flowSubmissionId}}/audit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions",
+                "{{flowSubmissionId}}",
+                "audit"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-User-Id",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{alice}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Every action is there, in order', () => pm.expect(pm.response.json().items.map(a => a.action)).to.eql([",
+                  "    'SubmissionCreated', 'DocumentUploaded', 'ReviewerAssigned', 'SubmittedForReview', 'ReturnedForRevision',",
+                  "    'DocumentReplaced', 'ResubmittedForReview', 'Approved', 'DistributionCompleted'",
+                  "]));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Runs the whole process with the right user for each step. Choose Run on this folder. It does not depend on folders 1 and 2."
+    },
+    {
+      "name": "4. Rules that must hold (run this folder)",
+      "item": [
+        {
+          "name": "Set up",
+          "item": [
+            {
+              "name": "Alice creates a submission",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"countryId\": \"{{bulgaria}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                      "if (pm.response.code < 300) { pm.collectionVariables.set('ruleSubmissionId', pm.response.json().id); }"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Submitting without a document fails",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/submit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "submit"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Error code is document_required', () => pm.expect(pm.response.json().code).to.eql('document_required'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A text file is rejected",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "multipart/form-data; boundary=postman-upload"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/document",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "document"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{uploadBody}}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const fileName = \"notes.txt\";",
+                      "const content = \"plain text\";",
+                      "pm.collectionVariables.set('uploadBody', [",
+                      "    '--postman-upload',",
+                      "    `Content-Disposition: form-data; name=\"file\"; filename=\"${fileName}\"`,",
+                      "    '',",
+                      "    content,",
+                      "    '--postman-upload--',",
+                      "    ''",
+                      "].join('\\r\\n'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 415', () => pm.response.to.have.status(415));",
+                      "pm.test('Error code is unsupported_document_format', () => pm.expect(pm.response.json().code).to.eql('unsupported_document_format'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Alice uploads a document",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "multipart/form-data; boundary=postman-upload"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/document",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "document"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{uploadBody}}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const fileName = \"decision.pdf\";",
+                      "const content = \"%PDF-1.4\\n% Rules\\n%%EOF\\n\";",
+                      "pm.collectionVariables.set('uploadBody', [",
+                      "    '--postman-upload',",
+                      "    `Content-Disposition: form-data; name=\"file\"; filename=\"${fileName}\"`,",
+                      "    '',",
+                      "    content,",
+                      "    '--postman-upload--',",
+                      "    ''",
+                      "].join('\\r\\n'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Submission is Draft', () => pm.expect(pm.response.json().status).to.eql('Draft'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Submitting without a Reviewer fails",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/submit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "submit"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Error code is reviewer_required', () => pm.expect(pm.response.json().code).to.eql('reviewer_required'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A Reviewer from another country cannot be assigned",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/reviewer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "reviewer"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reviewerId\": \"{{john}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Error code is reviewer_not_eligible', () => pm.expect(pm.response.json().code).to.eql('reviewer_not_eligible'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Alice assigns Bob",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/reviewer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "reviewer"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reviewerId\": \"{{bob}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Submission is Draft', () => pm.expect(pm.response.json().status).to.eql('Draft'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Alice submits for review",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/submit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "submit"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Submission is PendingReview', () => pm.expect(pm.response.json().status).to.eql('PendingReview'));",
+                      "if (pm.response.code < 300) { pm.collectionVariables.set('ruleAttemptId', pm.response.json().currentDecisionAttemptId); }"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Who may do what",
+          "item": [
+            {
+              "name": "Without a user: 401",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                      "pm.test('Error code is unauthenticated', () => pm.expect(pm.response.json().code).to.eql('unauthenticated'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Bob, a Reviewer, cannot create",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{bob}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"countryId\": \"{{bulgaria}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Error code is forbidden', () => pm.expect(pm.response.json().code).to.eql('forbidden'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Maria, a DE Editor, cannot create in BG",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{maria}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"countryId\": \"{{bulgaria}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Error code is forbidden', () => pm.expect(pm.response.json().code).to.eql('forbidden'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Alice cannot approve their own submission",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "approve"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decisionAttemptId\": \"{{ruleAttemptId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Error code is forbidden', () => pm.expect(pm.response.json().code).to.eql('forbidden'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "George is not the assigned Reviewer",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "approve"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{george}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decisionAttemptId\": \"{{ruleAttemptId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Error code is forbidden', () => pm.expect(pm.response.json().code).to.eql('forbidden'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "John reviews for another country",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "approve"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{john}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decisionAttemptId\": \"{{ruleAttemptId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Error code is forbidden', () => pm.expect(pm.response.json().code).to.eql('forbidden'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Elena, another BG Editor, does not see it",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{elena}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                      "pm.test('Error code is not_found', () => pm.expect(pm.response.json().code).to.eql('not_found'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Maria does not see its audit trail",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/audit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "audit"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{maria}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                      "pm.test('Error code is not_found', () => pm.expect(pm.response.json().code).to.eql('not_found'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Bob cannot read the working draft",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/document",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "document"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{bob}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Error code is forbidden', () => pm.expect(pm.response.json().code).to.eql('forbidden'));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "What the workflow allows",
+          "item": [
+            {
+              "name": "No upload during review",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "multipart/form-data; boundary=postman-upload"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/document",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "document"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{uploadBody}}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const fileName = \"late.pdf\";",
+                      "const content = \"%PDF-1.4\\n% Too late\\n%%EOF\\n\";",
+                      "pm.collectionVariables.set('uploadBody', [",
+                      "    '--postman-upload',",
+                      "    `Content-Disposition: form-data; name=\"file\"; filename=\"${fileName}\"`,",
+                      "    '',",
+                      "    content,",
+                      "    '--postman-upload--',",
+                      "    ''",
+                      "].join('\\r\\n'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Error code is invalid_workflow_transition', () => pm.expect(pm.response.json().code).to.eql('invalid_workflow_transition'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "No distribution before approval",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/distribution",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "distribution"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"recipientId\": \"{{sofiaArchive}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Error code is invalid_workflow_transition', () => pm.expect(pm.response.json().code).to.eql('invalid_workflow_transition'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A return needs a reason",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/return",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "return"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{bob}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decisionAttemptId\": \"{{ruleAttemptId}}\",\n  \"reason\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Error code is invalid_request', () => pm.expect(pm.response.json().code).to.eql('invalid_request'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "An unknown attempt cannot be approved",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "approve"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{bob}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decisionAttemptId\": \"{{$guid}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Error code is decision_attempt_mismatch', () => pm.expect(pm.response.json().code).to.eql('decision_attempt_mismatch'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Bob approves",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "approve"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{bob}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decisionAttemptId\": \"{{ruleAttemptId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Submission is Approved', () => pm.expect(pm.response.json().status).to.eql('Approved'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A second decision fails",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "approve"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{bob}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decisionAttemptId\": \"{{ruleAttemptId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Error code is invalid_workflow_transition', () => pm.expect(pm.response.json().code).to.eql('invalid_workflow_transition'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A recipient from another country fails",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/distribution",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "distribution"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"recipientId\": \"{{berlinArchive}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Error code is recipient_not_eligible', () => pm.expect(pm.response.json().code).to.eql('recipient_not_eligible'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Alice distributes it",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/distribution",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "distribution"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"recipientId\": \"{{sofiaArchive}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Submission is Completed', () => pm.expect(pm.response.json().status).to.eql('Completed'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "It is distributed only once",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/distribution",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "distribution"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"recipientId\": \"{{plovdivOffice}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Error code is invalid_workflow_transition', () => pm.expect(pm.response.json().code).to.eql('invalid_workflow_transition'));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "description": "Requests that must be refused, each with the expected status and error code. Choose Run on this folder."
+    }
+  ]
+}

@@ -13,7 +13,6 @@ internal sealed class DecisionAttemptConfiguration : IEntityTypeConfiguration<De
         {
             table.HasCheckConstraint("CK_DecisionAttempts_AttemptNumber", "\"AttemptNumber\" > 0");
 
-            // Doubles as the list of valid outcomes: anything else matches no branch.
             table.HasCheckConstraint(
                 "CK_DecisionAttempts_Outcome",
                 """
@@ -34,7 +33,6 @@ internal sealed class DecisionAttemptConfiguration : IEntityTypeConfiguration<De
         builder.Property(a => a.Outcome).HasConversion<string>().HasMaxLength(20);
         builder.Property(a => a.ReturnReason).HasMaxLength(DecisionAttempt.MaxReturnReasonLength);
 
-        // Composite: the reviewed snapshot must belong to the same submission as the attempt.
         builder.HasOne<DocumentSnapshot>()
             .WithMany()
             .HasForeignKey(a => new { a.SubmissionId, a.SnapshotId })

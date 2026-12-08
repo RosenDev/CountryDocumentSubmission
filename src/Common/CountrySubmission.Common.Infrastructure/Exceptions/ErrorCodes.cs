@@ -1,9 +1,7 @@
 namespace CountrySubmission.Common.Infrastructure.Exceptions;
 
-/// <summary>Error codes that do not belong to one application. They are part of the public API contract.</summary>
 public static class ErrorCodes
 {
-    /// <summary>The problem details member that carries the code.</summary>
     public const string PropertyName = "code";
 
     public const string InvalidRequest = "invalid_request";

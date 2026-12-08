@@ -4,17 +4,19 @@ using CountrySubmission.Submissions.Contracts.Commands;
 using CountrySubmission.Submissions.Contracts.Models;
 using CountrySubmission.Submissions.Contracts.Queries;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CountrySubmission.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("submissions")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
 public sealed class SubmissionsController(IMediator mediator) : ControllerBase
 {
-    /// <summary>Create a submission in Draft. Editors only.</summary>
     [HttpPost]
+    [EndpointSummary("Create a submission in Draft. Editors only.")]
     [ProducesResponseType<SubmissionDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
@@ -27,8 +29,8 @@ public sealed class SubmissionsController(IMediator mediator) : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = submission.Id }, submission);
     }
 
-    /// <summary>List the submissions you own as Editor or are assigned to as Reviewer, newest first.</summary>
     [HttpGet]
+    [EndpointSummary("List the submissions you own as Editor or are assigned to as Reviewer, newest first.")]
     [ProducesResponseType<PagedResult<SubmissionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PagedResult<SubmissionDto>>> List(
@@ -41,8 +43,8 @@ public sealed class SubmissionsController(IMediator mediator) : ControllerBase
             new GetSubmissionsQuery(countryId, status, new PageRequest(page, pageSize)),
             cancellationToken);
 
-    /// <summary>Get one submission, including the actions available to you right now.</summary>
     [HttpGet("{id:guid}")]
+    [EndpointSummary("Get one submission, including the actions available to you right now.")]
     [ProducesResponseType<SubmissionDetailsDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<SubmissionDetailsDto>> Get(
@@ -50,8 +52,8 @@ public sealed class SubmissionsController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken) =>
         await mediator.Send(new GetSubmissionQuery(id), cancellationToken);
 
-    /// <summary>Assign or change the Reviewer. Draft and ReturnedForRevision only.</summary>
     [HttpPut("{id:guid}/reviewer")]
+    [EndpointSummary("Assign or change the Reviewer. Draft and ReturnedForRevision only.")]
     [ProducesResponseType<SubmissionDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
@@ -63,8 +65,8 @@ public sealed class SubmissionsController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken) =>
         await mediator.Send(request.ToCommand(id), cancellationToken);
 
-    /// <summary>Submit, or resubmit after a return. Freezes the draft into a new immutable snapshot.</summary>
     [HttpPost("{id:guid}/submit")]
+    [EndpointSummary("Submit, or resubmit after a return. Freezes the draft into a new immutable snapshot.")]
     [ProducesResponseType<SubmissionDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -74,8 +76,8 @@ public sealed class SubmissionsController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken) =>
         await mediator.Send(new SubmitForReviewCommand(id), cancellationToken);
 
-    /// <summary>Approve the current decision attempt. Assigned Reviewer only.</summary>
     [HttpPost("{id:guid}/approve")]
+    [EndpointSummary("Approve the current decision attempt. Assigned Reviewer only.")]
     [ProducesResponseType<SubmissionDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
@@ -87,8 +89,8 @@ public sealed class SubmissionsController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken) =>
         await mediator.Send(request.ToCommand(id), cancellationToken);
 
-    /// <summary>Return the current decision attempt for revision, with a reason. Assigned Reviewer only.</summary>
     [HttpPost("{id:guid}/return")]
+    [EndpointSummary("Return the current decision attempt for revision, with a reason. Assigned Reviewer only.")]
     [ProducesResponseType<SubmissionDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
@@ -100,8 +102,8 @@ public sealed class SubmissionsController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken) =>
         await mediator.Send(request.ToCommand(id), cancellationToken);
 
-    /// <summary>Select the recipient and complete the distribution step. Approved submissions only.</summary>
     [HttpPost("{id:guid}/distribution")]
+    [EndpointSummary("Select the recipient and complete the distribution step. Approved submissions only.")]
     [ProducesResponseType<SubmissionDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
@@ -113,8 +115,8 @@ public sealed class SubmissionsController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken) =>
         await mediator.Send(request.ToCommand(id), cancellationToken);
 
-    /// <summary>List every review round with its snapshot, Reviewer and outcome, oldest first.</summary>
     [HttpGet("{id:guid}/decision-attempts")]
+    [EndpointSummary("List every review round with its snapshot, Reviewer and outcome, oldest first.")]
     [ProducesResponseType<IReadOnlyList<DecisionAttemptDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IReadOnlyList<DecisionAttemptDto>>> ListDecisionAttempts(
@@ -122,8 +124,8 @@ public sealed class SubmissionsController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken) =>
         Ok(await mediator.Send(new GetDecisionAttemptsQuery(id), cancellationToken));
 
-    /// <summary>Read the audit trail in the order the actions happened.</summary>
     [HttpGet("{id:guid}/audit")]
+    [EndpointSummary("Read the audit trail in the order the actions happened.")]
     [ProducesResponseType<PagedResult<AuditEntryDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

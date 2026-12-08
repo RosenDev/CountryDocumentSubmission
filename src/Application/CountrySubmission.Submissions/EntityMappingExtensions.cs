@@ -5,10 +5,6 @@ using CountrySubmission.Submissions.Services;
 
 namespace CountrySubmission.Submissions;
 
-/// <summary>
-/// Maps entities to response models, for commands and queries alike. Drafts and snapshots are missing on purpose:
-/// the read repository projects them in SQL, so that listing them never loads document content.
-/// </summary>
 internal static class EntityMappingExtensions
 {
     public static SubmissionDto ToDto(this Submission submission) => new()

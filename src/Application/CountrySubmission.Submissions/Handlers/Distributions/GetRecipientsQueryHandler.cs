@@ -4,7 +4,7 @@ using CountrySubmission.Submissions.Infrastructure.Repositories;
 using CountrySubmission.Submissions.Services.Authorization;
 using MediatR;
 
-namespace CountrySubmission.Submissions.Integrations.Distributions;
+namespace CountrySubmission.Submissions.Handlers.Distributions;
 
 internal sealed class GetRecipientsQueryHandler(SubmissionAccess access, ICountryRepository countries)
     : IRequestHandler<GetRecipientsQuery, IReadOnlyList<RecipientDto>>

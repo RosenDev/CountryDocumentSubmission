@@ -4,7 +4,6 @@ using CountrySubmission.Submissions.Infrastructure.Data;
 
 namespace CountrySubmission.IntegrationTests;
 
-/// <summary>Makes PostgreSQL itself fail one of the writes, then checks that none of the others survived.</summary>
 [Collection(ExclusiveDatabaseCollection.Name)]
 public sealed class TransactionTests(ApiFixture fixture) : IntegrationTest(fixture)
 {
@@ -25,7 +24,6 @@ public sealed class TransactionTests(ApiFixture fixture) : IntegrationTest(fixtu
 
         await AssertUnchangedAsync(ready, snapshots: 0, auditEntries: 3);
 
-        // The submission is not damaged: the same action works once the fault is gone.
         Assert.Equal("PendingReview", (await Alice.SubmitAsync(ready.Id).ReadSubmissionAsync()).Status);
         Assert.Equal(1, (await Alice.SnapshotsAsync(ready.Id)).Single().Version);
     }

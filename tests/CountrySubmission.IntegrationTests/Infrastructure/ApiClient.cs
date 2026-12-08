@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 
 namespace CountrySubmission.IntegrationTests.Infrastructure;
 
-/// <summary>The API as one user sees it. Methods return raw responses so that tests can assert failures too.</summary>
 public sealed class ApiClient
 {
     public ApiClient(HttpClient http, Guid userId)

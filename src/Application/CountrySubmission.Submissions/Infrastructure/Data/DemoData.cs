@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CountrySubmission.Submissions.Infrastructure.Data;
 
-/// <summary>Fictional people and organisations with fixed identifiers, for local development and tests.</summary>
 internal static class DemoData
 {
     public static readonly Guid Bulgaria = new("10000000-0000-0000-0000-000000000001");
@@ -20,7 +19,6 @@ internal static class DemoData
     public static readonly Guid PlovdivOffice = new("30000000-0000-0000-0000-000000000002");
     public static readonly Guid BerlinArchive = new("30000000-0000-0000-0000-000000000003");
 
-    /// <summary>Adds whatever is missing, so it can run on every start.</summary>
     public static async Task SeedAsync(SubmissionDbContext dbContext, CancellationToken cancellationToken)
     {
         await AddMissingAsync(dbContext, c => c.Id, cancellationToken,
@@ -53,7 +51,6 @@ internal static class DemoData
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    /// <summary>Reads the whole table, which is fine for a handful of demo rows.</summary>
     private static async Task AddMissingAsync<TEntity, TKey>(
         SubmissionDbContext dbContext,
         Func<TEntity, TKey> key,

@@ -6,10 +6,6 @@ using Microsoft.Extensions.Logging;
 
 namespace CountrySubmission.Common.Infrastructure.Middleware;
 
-/// <summary>
-/// The only place where exceptions become HTTP responses. Rule of thumb: 400 means the request is wrong by itself,
-/// 409 means it is fine but the current state does not allow it.
-/// </summary>
 public sealed class ApiExceptionHandler(
     IProblemDetailsService problemDetailsService,
     ILogger<ApiExceptionHandler> logger) : IExceptionHandler
@@ -29,7 +25,6 @@ public sealed class ApiExceptionHandler(
         var isWritten = await problemDetailsService.TryWriteAsync(
             new ProblemDetailsContext { HttpContext = httpContext, ProblemDetails = problem });
 
-        // A client asking only for a PDF does not accept JSON. The error is still more useful than an empty body.
         if (!isWritten)
         {
             await httpContext.Response.WriteAsJsonAsync(problem, options: null, ProblemContentType, cancellationToken);

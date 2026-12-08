@@ -9,7 +9,7 @@ using CountrySubmission.Submissions.Services.Authorization;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
-namespace CountrySubmission.Submissions.Integrations.Submissions;
+namespace CountrySubmission.Submissions.Handlers.Submissions;
 
 internal sealed class CreateSubmissionCommandHandler(
     SubmissionAccess access,

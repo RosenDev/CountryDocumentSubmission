@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Http;
 
 namespace CountrySubmission.Common.Infrastructure;
 
-/// <summary>Small helpers for framework types.</summary>
 public static class CommonExtensions
 {
     public static Guid? GetUserId(this ClaimsPrincipal principal) =>
@@ -18,10 +17,6 @@ public static class CommonExtensions
         return content;
     }
 
-    /// <summary>
-    /// Current UTC time at PostgreSQL's microsecond precision, so the value returned by a command is identical to
-    /// the one read back later.
-    /// </summary>
     public static DateTimeOffset GetUtcNowInMicroseconds(this TimeProvider timeProvider)
     {
         var now = timeProvider.GetUtcNow();

@@ -10,30 +10,31 @@ using CountrySubmission.Submissions.Services.Authorization;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
-namespace CountrySubmission.Submissions.Integrations.Submissions;
+namespace CountrySubmission.Submissions.Handlers.Documents;
 
-internal sealed class ApproveSubmissionCommandHandler(
+internal sealed class UploadDocumentCommandHandler(
     SubmissionAccess access,
     ISubmissionRepository submissions,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     TimeProvider timeProvider,
-    ILogger<ApproveSubmissionCommandHandler> logger)
-    : IRequestHandler<ApproveSubmissionCommand, SubmissionDto>
+    ILogger<UploadDocumentCommandHandler> logger)
+    : IRequestHandler<UploadDocumentCommand, SubmissionDto>
 {
-    public async Task<SubmissionDto> Handle(ApproveSubmissionCommand command, CancellationToken cancellationToken)
+    public async Task<SubmissionDto> Handle(UploadDocumentCommand command, CancellationToken cancellationToken)
     {
-        var submission = await submissions.GetWithPendingAttemptAsync(command.SubmissionId, cancellationToken)
+        var submission = await submissions.GetWithDraftAsync(command.SubmissionId, cancellationToken)
             ?? throw new ResourceNotFoundException(nameof(Submission));
-        await access.EnsureCanChangeAsync(submission, SubmissionOperation.Approve);
+        await access.EnsureCanChangeAsync(submission, SubmissionOperation.UpdateDocument);
 
-        submission.Approve(currentUser.Id, command.DecisionAttemptId, timeProvider.GetUtcNowInMicroseconds());
+        var file = DocumentFile.Create(command.FileName, command.ContentType, command.Content);
+        submission.UploadDocument(currentUser.Id, file, timeProvider.GetUtcNowInMicroseconds());
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
-            "Submission {SubmissionId} approved with snapshot {SnapshotId}",
-            submission.Id,
-            submission.ApprovedSnapshotId);
+            "Draft document of {FileSize} bytes stored for submission {SubmissionId}",
+            file.Size,
+            submission.Id);
         return submission.ToDto();
     }
 }

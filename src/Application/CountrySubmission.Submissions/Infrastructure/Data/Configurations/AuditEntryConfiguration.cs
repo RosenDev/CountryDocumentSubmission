@@ -28,7 +28,6 @@ internal sealed class AuditEntryConfiguration : IEntityTypeConfiguration<AuditEn
             .HasConversion(
                 details => JsonSerializer.Serialize(details, JsonSerializerOptions.Default),
                 json => JsonSerializer.Deserialize<Dictionary<string, string>>(json, JsonSerializerOptions.Default)!,
-                // Entries are never modified after insertion, so comparing references is enough.
                 new ValueComparer<IReadOnlyDictionary<string, string>>(
                     (left, right) => ReferenceEquals(left, right),
                     details => details.GetHashCode()));
@@ -47,7 +46,6 @@ internal sealed class AuditEntryConfiguration : IEntityTypeConfiguration<AuditEn
             .HasPrincipalKey(a => new { a.SubmissionId, a.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
-        // History is read in this order, so no separate index on OccurredAt is needed.
         builder.HasIndex(a => new { a.SubmissionId, a.Sequence }).IsUnique();
     }
 }

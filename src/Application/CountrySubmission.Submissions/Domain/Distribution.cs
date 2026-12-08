@@ -1,6 +1,5 @@
 namespace CountrySubmission.Submissions.Domain;
 
-/// <summary>Records that the approved snapshot was distributed to one recipient. Nothing is actually sent.</summary>
 internal sealed class Distribution : IAppendOnly
 {
     private Distribution()

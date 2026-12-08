@@ -6,11 +6,6 @@ using Microsoft.Extensions.Options;
 
 namespace CountrySubmission.Common.Infrastructure.Authentication;
 
-/// <summary>
-/// Identifies the caller from the <c>X-User-Id</c> header. It proves nothing about who is calling, which is why it
-/// is only registered for local development and tests. The header carries an identity only: roles and countries
-/// always come from the database.
-/// </summary>
 public sealed class DevelopmentAuthenticationHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,
     ILoggerFactory loggerFactory,

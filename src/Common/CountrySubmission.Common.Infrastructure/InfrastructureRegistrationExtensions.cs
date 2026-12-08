@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.OpenApi;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -14,8 +13,7 @@ using Microsoft.OpenApi;
 
 namespace CountrySubmission.Common.Infrastructure;
 
-/// <summary>Registers everything that is not specific to one application.</summary>
-public static class InfrastructureExtensions
+public static class InfrastructureRegistrationExtensions
 {
     public const string IntegrationTestEnvironment = "IntegrationTest";
 
@@ -29,6 +27,7 @@ public static class InfrastructureExtensions
         AddAuthentication(services, environment);
         AddErrorHandling(services);
         AddControllers(services);
+        AddApiDocumentation(services);
 
         return services;
     }
@@ -53,9 +52,8 @@ public static class InfrastructureExtensions
         return app;
     }
 
-    /// <summary>Adds the title and the development authentication header to the OpenAPI document.</summary>
-    public static OpenApiOptions DescribeApi(this OpenApiOptions options) =>
-        options.AddDocumentTransformer((document, _, _) =>
+    private static void AddApiDocumentation(IServiceCollection services) =>
+        services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
         {
             const string scheme = DevelopmentAuthenticationHandler.SchemeName;
 
@@ -83,12 +81,8 @@ public static class InfrastructureExtensions
             ];
 
             return Task.CompletedTask;
-        });
+        }));
 
-    /// <summary>
-    /// Refuses to start outside development and tests. Failing at startup is deliberate: a deployment without a real
-    /// identity provider must not fall back to trusting a header.
-    /// </summary>
     private static void AddAuthentication(IServiceCollection services, IHostEnvironment environment)
     {
         if (!environment.IsDevelopment() && !environment.IsEnvironment(IntegrationTestEnvironment))
@@ -104,7 +98,6 @@ public static class InfrastructureExtensions
                 DevelopmentAuthenticationHandler.SchemeName,
                 configureOptions: null);
 
-        // Closed by default: an endpoint is public only if it says so.
         services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
@@ -112,7 +105,6 @@ public static class InfrastructureExtensions
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
     }
 
-    /// <summary>Every error body carries a machine-readable code, including those produced by the framework.</summary>
     private static void AddErrorHandling(IServiceCollection services)
     {
         services.AddExceptionHandler<ApiExceptionHandler>();
@@ -128,11 +120,9 @@ public static class InfrastructureExtensions
         {
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 
-            // Raw parser messages reveal internal type names.
             options.AllowInputFormatterExceptionMessages = false;
         });
 
-        // The OpenAPI generator reads these options rather than the MVC ones above.
         services.ConfigureHttpJsonOptions(options =>
             options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
     }

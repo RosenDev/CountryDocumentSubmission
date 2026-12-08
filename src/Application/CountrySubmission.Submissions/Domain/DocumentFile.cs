@@ -6,10 +6,6 @@ using CountrySubmission.Submissions.Domain.Exceptions;
 
 namespace CountrySubmission.Submissions.Domain;
 
-/// <summary>
-/// An uploaded file that has passed every document rule. <see cref="Create"/> is the only way to obtain one,
-/// so code that receives a <see cref="DocumentFile"/> never has to validate it again.
-/// </summary>
 internal sealed class DocumentFile
 {
     public const int MaxSizeInBytes = UploadDocumentCommand.MaxFileSizeInBytes;
@@ -28,7 +24,6 @@ internal sealed class DocumentFile
 
     public string FileName { get; }
 
-    /// <summary>Derived from the verified format, never copied from the client.</summary>
     public string ContentType { get; }
 
     public int Size => _content.Length;
@@ -69,10 +64,6 @@ internal sealed class DocumentFile
         return new DocumentFile(safeName, format.ContentType, content.ToArray());
     }
 
-    /// <summary>
-    /// Many HTTP clients send no type, or a generic one, for DOCX. That is accepted because the content itself is
-    /// verified; a specific but contradicting type is not.
-    /// </summary>
     private static bool IsAcceptableContentType(string? declared, DocumentFormat format)
     {
         var mediaType = declared?.Split(';')[0].Trim();
@@ -82,10 +73,8 @@ internal sealed class DocumentFile
             || mediaType.Equals(format.ContentType, StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Drops any client path and invisible characters (control codes, right-to-left overrides).</summary>
     private static string SanitizeFileName(string? fileName)
     {
-        // Both separators are handled explicitly: Path.GetFileName ignores '\' on Linux.
         var name = fileName?.Split('/', '\\')[^1] ?? string.Empty;
 
         var builder = new StringBuilder(name.Length);

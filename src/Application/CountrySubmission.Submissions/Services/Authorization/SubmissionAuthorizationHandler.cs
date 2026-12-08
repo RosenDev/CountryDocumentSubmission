@@ -5,11 +5,6 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace CountrySubmission.Submissions.Services.Authorization;
 
-/// <summary>
-/// Access needs two things at once: the right relation to this submission (its Editor, or its assigned Reviewer) and
-/// the matching role in its country, looked up now. A role alone, or a relation alone, grants nothing.
-/// Whether the workflow allows the action at this moment is a separate question, answered by the domain.
-/// </summary>
 internal sealed class SubmissionAuthorizationHandler(ICountryRepository countries)
     : AuthorizationHandler<SubmissionOperationRequirement, SubmissionResource>
 {
@@ -33,7 +28,6 @@ internal sealed class SubmissionAuthorizationHandler(ICountryRepository countrie
         }
     }
 
-    /// <summary>Ownership comes first, so an owner can never act as the Reviewer of their own submission.</summary>
     private static CountryRole? RoleThroughRelation(Guid userId, SubmissionResource submission)
     {
         if (userId == submission.EditorId)

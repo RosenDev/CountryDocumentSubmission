@@ -5,7 +5,7 @@ using CountrySubmission.Submissions.Infrastructure.Repositories;
 using CountrySubmission.Submissions.Services.Authorization;
 using MediatR;
 
-namespace CountrySubmission.Submissions.Integrations.Documents;
+namespace CountrySubmission.Submissions.Handlers.Documents;
 
 internal sealed class GetDraftDocumentQueryHandler(SubmissionAccess access, ISubmissionReadRepository submissions)
     : IRequestHandler<GetDraftDocumentQuery, DocumentContent>

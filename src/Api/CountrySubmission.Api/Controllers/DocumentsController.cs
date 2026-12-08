@@ -4,18 +4,20 @@ using CountrySubmission.Submissions.Contracts.Commands;
 using CountrySubmission.Submissions.Contracts.Models;
 using CountrySubmission.Submissions.Contracts.Queries;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CountrySubmission.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("submissions/{id:guid}")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
 public sealed class DocumentsController(IMediator mediator) : ControllerBase
 {
-    /// <summary>Upload or replace the working document: PDF or DOCX, up to 10 MB.</summary>
     [HttpPut("document")]
+    [EndpointSummary("Upload or replace the working document: PDF or DOCX, up to 10 MB.")]
     [Consumes("multipart/form-data")]
     [UploadSizeLimit(UploadDocumentCommand.MaxFileSizeInBytes)]
     [ProducesResponseType<SubmissionDto>(StatusCodes.Status200OK)]
@@ -36,8 +38,8 @@ public sealed class DocumentsController(IMediator mediator) : ControllerBase
             cancellationToken);
     }
 
-    /// <summary>Download the working document. Owning Editor only; Reviewers read snapshots.</summary>
     [HttpGet("document")]
+    [EndpointSummary("Download the working document. Owning Editor only; Reviewers read snapshots.")]
     [ProducesResponseType<Stream>(StatusCodes.Status200OK, "application/octet-stream")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<FileContentResult> DownloadDraft(
@@ -45,16 +47,16 @@ public sealed class DocumentsController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken) =>
         Download(await mediator.Send(new GetDraftDocumentQuery(id), cancellationToken));
 
-    /// <summary>List every submitted version, oldest first, without content.</summary>
     [HttpGet("snapshots")]
+    [EndpointSummary("List every submitted version, oldest first, without content.")]
     [ProducesResponseType<IReadOnlyList<DocumentSnapshotDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<DocumentSnapshotDto>>> ListSnapshots(
         Guid id,
         CancellationToken cancellationToken) =>
         Ok(await mediator.Send(new GetDocumentSnapshotsQuery(id), cancellationToken));
 
-    /// <summary>Download the exact document of one submitted version.</summary>
     [HttpGet("snapshots/{snapshotId:guid}/content")]
+    [EndpointSummary("Download the exact document of one submitted version.")]
     [ProducesResponseType<Stream>(StatusCodes.Status200OK, "application/octet-stream")]
     public async Task<FileContentResult> DownloadSnapshot(
         Guid id,
@@ -62,7 +64,6 @@ public sealed class DocumentsController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken) =>
         Download(await mediator.Send(new GetSnapshotContentQuery(id, snapshotId), cancellationToken));
 
-    /// <summary>Always an attachment with a fixed type, so a browser never renders or re-interprets the file.</summary>
     private FileContentResult Download(DocumentContent document)
     {
         Response.Headers.XContentTypeOptions = "nosniff";

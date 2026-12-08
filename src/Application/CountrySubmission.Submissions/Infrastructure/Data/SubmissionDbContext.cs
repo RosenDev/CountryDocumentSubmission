@@ -55,14 +55,8 @@ internal sealed class SubmissionDbContext(DbContextOptions<SubmissionDbContext> 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(SubmissionDbContext).Assembly);
 
-    /// <summary>
-    /// Two requests that read the same version collide here. EF Core sends inserts before updates, so the loser
-    /// usually hits the unique audit sequence or attempt number first; the concurrency token catches every remaining
-    /// case. Deadlock victims are included. For the caller it all means the same: somebody else was first.
-    /// </summary>
     private static bool IsConcurrencyConflict(Exception exception) =>
         exception is DbUpdateConcurrencyException
-        // The base exception, because Npgsql wraps transient errors such as deadlocks in an extra exception.
         || exception.GetBaseException() is PostgresException
         {
             SqlState: PostgresErrorCodes.UniqueViolation
@@ -80,7 +74,6 @@ internal sealed class SubmissionDbContext(DbContextOptions<SubmissionDbContext> 
     private static bool IsDecided(EntityEntry attempt) =>
         attempt.Property(nameof(DecisionAttempt.Outcome)).OriginalValue is not DecisionOutcome.Pending;
 
-    /// <summary>First line of defence for immutable history. Database triggers are the second.</summary>
     private void EnsureHistoryIsAppendOnly()
     {
         var rewritten = ChangeTracker.Entries()

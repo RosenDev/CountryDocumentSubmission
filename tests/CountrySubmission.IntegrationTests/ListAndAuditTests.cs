@@ -94,7 +94,7 @@ public sealed class ListAndAuditTests(ApiFixture fixture) : IntegrationTest(fixt
     public async Task Audit_trail_names_the_actor_and_is_paged_in_order()
     {
         var submission = await ReadyToSubmitAsync();
-        await Alice.AssignAsync(submission.Id, DemoData.Bob).ReadSubmissionAsync(); // no change, no entry
+        await Alice.AssignAsync(submission.Id, DemoData.Bob).ReadSubmissionAsync();
         await Alice.AssignAsync(submission.Id, DemoData.George).ReadSubmissionAsync();
 
         var page = await Alice.ReadAsync<PageBody<AuditBody>>($"/submissions/{submission.Id}/audit?page=2&pageSize=3");

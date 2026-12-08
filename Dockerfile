@@ -1,7 +1,6 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /source
 
-# Project files first, so that restored packages stay cached until a dependency changes.
 COPY global.json Directory.Build.props Directory.Packages.props ./
 COPY src/Common/CountrySubmission.Common.Configuration/*.csproj src/Common/CountrySubmission.Common.Configuration/
 COPY src/Common/CountrySubmission.Common.Infrastructure/*.csproj src/Common/CountrySubmission.Common.Infrastructure/

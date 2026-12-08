@@ -12,7 +12,6 @@ internal sealed class SubmissionRepository(SubmissionDbContext dbContext) : ISub
     public Task<Submission?> GetAsync(Guid id, CancellationToken cancellationToken) =>
         dbContext.Submissions.SingleOrDefaultAsync(s => s.Id == id, cancellationToken);
 
-    // Token and draft come from one SQL statement, so a draft can never be paired with a newer or older token.
     public Task<Submission?> GetWithDraftAsync(Guid id, CancellationToken cancellationToken) =>
         dbContext.Submissions
             .Include(s => s.DraftDocument)

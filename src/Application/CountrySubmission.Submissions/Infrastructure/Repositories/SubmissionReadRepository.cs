@@ -22,7 +22,6 @@ internal sealed class SubmissionReadRepository(SubmissionDbContext dbContext) : 
         PageRequest page,
         CancellationToken cancellationToken)
     {
-        // Same rule as the authorization handler for Read: the right relation plus a role still held in that country.
         var roles = dbContext.UserCountryRoles.Where(r => r.UserId == userId);
         var query = dbContext.Submissions.AsNoTracking().Where(s =>
             (s.EditorId == userId
@@ -52,7 +51,6 @@ internal sealed class SubmissionReadRepository(SubmissionDbContext dbContext) : 
         return new PagedResult<SubmissionDto>(items, page.Number, page.Size, totalCount);
     }
 
-    // One statement, so status, draft and distribution always belong to the same moment.
     public Task<SubmissionReadModel?> FindDetailsAsync(Guid submissionId, CancellationToken cancellationToken) =>
         dbContext.Submissions
             .AsNoTracking()

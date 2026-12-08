@@ -3,7 +3,6 @@ using CountrySubmission.Submissions.Domain;
 
 namespace CountrySubmission.Submissions.Infrastructure.Repositories;
 
-/// <summary>Trusted reference data: who holds which role in which country, and who can receive documents.</summary>
 internal interface ICountryRepository
 {
     Task<UserCountryRole?> FindRoleAsync(

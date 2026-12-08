@@ -7,7 +7,7 @@ using CountrySubmission.Submissions.Infrastructure.Repositories;
 using CountrySubmission.Submissions.Services.Authorization;
 using MediatR;
 
-namespace CountrySubmission.Submissions.Integrations.Documents;
+namespace CountrySubmission.Submissions.Handlers.Documents;
 
 internal sealed class GetSnapshotContentQueryHandler(SubmissionAccess access, ISubmissionReadRepository submissions)
     : IRequestHandler<GetSnapshotContentQuery, DocumentContent>
@@ -22,7 +22,6 @@ internal sealed class GetSnapshotContentQueryHandler(SubmissionAccess access, IS
                 cancellationToken)
             ?? throw new ResourceNotFoundException("Snapshot");
 
-        // Better to fail loudly than to hand out a document that is not the one that was submitted.
         return DocumentSnapshot.ComputeHash(snapshot.Document.Content) == snapshot.ContentHash
             ? snapshot.Document
             : throw new DocumentIntegrityException(query.SnapshotId);

@@ -2,9 +2,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CountrySubmission.Common.Configuration;
 
-public static class ConfigurationExtensions
+public static class ConfigurationRegistrationExtensions
 {
-    /// <summary>Binds every options class to its section in appsettings.json and validates it at startup.</summary>
     public static IServiceCollection AddConfigurationOptions(this IServiceCollection services)
     {
         services.AddOptions<DatabaseOptions>()

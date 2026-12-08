@@ -10,31 +10,30 @@ using CountrySubmission.Submissions.Services.Authorization;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
-namespace CountrySubmission.Submissions.Integrations.Documents;
+namespace CountrySubmission.Submissions.Handlers.Submissions;
 
-internal sealed class UploadDocumentCommandHandler(
+internal sealed class ApproveSubmissionCommandHandler(
     SubmissionAccess access,
     ISubmissionRepository submissions,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     TimeProvider timeProvider,
-    ILogger<UploadDocumentCommandHandler> logger)
-    : IRequestHandler<UploadDocumentCommand, SubmissionDto>
+    ILogger<ApproveSubmissionCommandHandler> logger)
+    : IRequestHandler<ApproveSubmissionCommand, SubmissionDto>
 {
-    public async Task<SubmissionDto> Handle(UploadDocumentCommand command, CancellationToken cancellationToken)
+    public async Task<SubmissionDto> Handle(ApproveSubmissionCommand command, CancellationToken cancellationToken)
     {
-        var submission = await submissions.GetWithDraftAsync(command.SubmissionId, cancellationToken)
+        var submission = await submissions.GetWithPendingAttemptAsync(command.SubmissionId, cancellationToken)
             ?? throw new ResourceNotFoundException(nameof(Submission));
-        await access.EnsureCanChangeAsync(submission, SubmissionOperation.UpdateDocument);
+        await access.EnsureCanChangeAsync(submission, SubmissionOperation.Approve);
 
-        var file = DocumentFile.Create(command.FileName, command.ContentType, command.Content);
-        submission.UploadDocument(currentUser.Id, file, timeProvider.GetUtcNowInMicroseconds());
+        submission.Approve(currentUser.Id, command.DecisionAttemptId, timeProvider.GetUtcNowInMicroseconds());
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
-            "Draft document of {FileSize} bytes stored for submission {SubmissionId}",
-            file.Size,
-            submission.Id);
+            "Submission {SubmissionId} approved with snapshot {SnapshotId}",
+            submission.Id,
+            submission.ApprovedSnapshotId);
         return submission.ToDto();
     }
 }

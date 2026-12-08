@@ -4,7 +4,7 @@ using CountrySubmission.Submissions.Infrastructure.Repositories;
 using CountrySubmission.Submissions.Services.Authorization;
 using MediatR;
 
-namespace CountrySubmission.Submissions.Integrations.Audit;
+namespace CountrySubmission.Submissions.Handlers.Audit;
 
 internal sealed class GetAuditHistoryQueryHandler(SubmissionAccess access, ISubmissionReadRepository submissions)
     : IRequestHandler<GetAuditHistoryQuery, PagedResult<AuditEntryDto>>
