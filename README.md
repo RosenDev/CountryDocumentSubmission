@@ -9,19 +9,26 @@ Each submission for review creates an immutable document snapshot. All workflow 
 
 ## Contents
 
-- [Technology and architecture](#technology-and-architecture)
+- [Architecture overview](#architecture-overview)
+- [Solution structure](#solution-structure)
 - [Assumptions](#assumptions)
-- [Running the application](#running-the-application)
-- [Running the tests](#running-the-tests)
-- [Authentication](#authentication)
-- [Endpoints](#endpoints)
-- [Postman](#postman)
-- [Example with curl](#example-with-curl)
+- [Getting started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Run with Docker](#run-with-docker)
+  - [Run locally](#run-locally)
+  - [Configuration](#configuration)
+  - [Database migrations](#database-migrations)
+- [Authentication and demo users](#authentication-and-demo-users)
+- [API endpoints](#api-endpoints)
+- [Testing](#testing)
+  - [Unit and integration tests](#unit-and-integration-tests)
+  - [Manual testing with Postman](#manual-testing-with-postman)
+  - [Automated testing with Postman](#automated-testing-with-postman)
+  - [Testing with curl](#testing-with-curl)
 - [Trade-offs](#trade-offs)
 - [Limitations](#limitations)
-- [Solution structure](#solution-structure)
 
-## Technology and architecture
+## Architecture overview
 
 - .NET 10 (LTS), ASP.NET Core Web API, Entity Framework Core, PostgreSQL
 - Vertical Slice Architecture with the CQRS pattern, implemented with MediatR
@@ -32,6 +39,25 @@ Each submission for review creates an immutable document snapshot. All workflow 
 - Docker Compose, OpenAPI and Swagger UI
 
 Details are in [docs/architecture.md](docs/architecture.md).
+
+## Solution structure
+
+```text
+src/
+  Api/
+    CountrySubmission.Api                      REST API and composition root
+  Application/
+    CountrySubmission.Submissions              Domain model, handlers, persistence
+    CountrySubmission.Submissions.Contracts    Commands, queries, DTOs
+  Common/
+    CountrySubmission.Common.Configuration     Strongly typed configuration
+    CountrySubmission.Common.Infrastructure    Cross-cutting concerns
+tests/
+  CountrySubmission.UnitTests
+  CountrySubmission.IntegrationTests
+```
+
+Requirements are mapped to code and tests in [docs/requirements-traceability.md](docs/requirements-traceability.md).
 
 ## Assumptions
 
@@ -68,9 +94,15 @@ The assignment leaves several questions open. The implementation is based on the
 - Supported formats are PDF and DOCX, up to 10 MB.
 - The audit trail contains successful actions. All times are in UTC.
 
-## Running the application
+## Getting started
 
-Requires Docker.
+### Prerequisites
+
+- Docker
+- .NET 10 SDK, for running the API or the tests outside Docker
+- Postman, optional
+
+### Run with Docker
 
 ```bash
 docker compose up --build
@@ -81,25 +113,41 @@ docker compose up --build
 
 Migrations and demo data are applied at startup. On the first start EF Core logs a failed query on `__EFMigrationsHistory`, which can be ignored.
 
-To run the API outside Docker, install the .NET 10 SDK and start only the database in Docker:
+`docker compose down -v` stops the containers and deletes the data.
+
+### Run locally
+
+Start the database in Docker and the API with the .NET CLI:
 
 ```bash
 docker compose up -d postgres
 dotnet run --project src/Api/CountrySubmission.Api
 ```
 
-`docker compose down -v` stops the containers and deletes the data.
+### Configuration
 
-## Running the tests
+The `Database` section in `appsettings.json` can be overridden with environment variables, for example `Database__ConnectionString`.
+
+| Setting | Default | Development |
+|---|---|---|
+| `ConnectionString` | none, required | local PostgreSQL |
+| `ApplyMigrationsOnStartup` | `false` | `true` |
+| `SeedDemoData` | `false` | `true` |
+
+### Database migrations
+
+Migrations are applied at startup in Development. To create or apply them manually:
 
 ```bash
-dotnet test                                              # all tests, requires Docker
-dotnet test --project tests/CountrySubmission.UnitTests  # unit tests only
+dotnet tool restore
+dotnet ef migrations add <Name> --project src/Application/CountrySubmission.Submissions --output-dir Infrastructure/Data/Migrations
+dotnet ef database update --project src/Application/CountrySubmission.Submissions \
+  --connection "Host=localhost;Port=5433;Database=country_submissions;Username=postgres;Password=local-development-only"
 ```
 
-Integration tests run against PostgreSQL in a container started by Testcontainers. They cover the workflow, authorization, concurrency, transaction rollback and protection of the history.
+New migration classes should be changed from `public` to `internal`.
 
-## Authentication
+## Authentication and demo users
 
 Local development uses a custom authentication handler that identifies the user by the `X-User-Id` header. Roles and countries are read from the database. This scheme is available only in the Development and test environments.
 
@@ -114,36 +162,45 @@ Local development uses a custom authentication handler that identifies the user 
 
 Countries: BG `10000000-0000-0000-0000-000000000001`, DE `10000000-0000-0000-0000-000000000002`.
 
-## Endpoints
+## API endpoints
 
-| Method and path | Who | What |
+| Endpoint | Role | Description |
 |---|---|---|
 | `POST /submissions` | Editor | Create a draft |
-| `GET /submissions` | Editor, Reviewer | Submissions of your countries or assigned to you; `countryId`, `status`, `page`, `pageSize` |
-| `GET /submissions/{id}` | Editor, assigned Reviewer | State, distribution and the actions available to you |
+| `GET /submissions` | Editor, Reviewer | List accessible submissions. Filters: `countryId`, `status`, `page`, `pageSize` |
+| `GET /submissions/{id}` | Editor, assigned Reviewer | Get a submission with its state and available actions |
 | `PUT /submissions/{id}/document` | Editor | Upload or replace the draft (multipart field `file`) |
 | `GET /submissions/{id}/document` | Editor | Download the draft |
-| `GET /countries/{id}/reviewers` | Editor | Reviewers you can assign |
+| `GET /countries/{id}/reviewers` | Editor | List eligible Reviewers |
 | `PUT /submissions/{id}/reviewer` | Editor | Assign or change the Reviewer |
 | `POST /submissions/{id}/submit` | Editor | Submit or resubmit for review |
 | `POST /submissions/{id}/approve` | Assigned Reviewer | Approve the current attempt |
 | `POST /submissions/{id}/return` | Assigned Reviewer | Return the current attempt with a reason |
 | `POST /submissions/{id}/withdraw` | Editor | Withdraw from review |
-| `GET /countries/{id}/recipients` | Editor | Recipients you can select |
-| `POST /submissions/{id}/distribution` | Editor | Select the recipient and complete |
-| `GET /submissions/{id}/snapshots` | Editor, assigned Reviewer | Submitted versions, without content |
-| `GET /submissions/{id}/snapshots/{snapshotId}/content` | Editor, assigned Reviewer | Download one version |
-| `GET /submissions/{id}/decision-attempts` | Editor, assigned Reviewer | Review rounds and outcomes |
-| `GET /submissions/{id}/audit` | Editor, assigned Reviewer | Audit trail; `page`, `pageSize` |
+| `GET /countries/{id}/recipients` | Editor | List available recipients |
+| `POST /submissions/{id}/distribution` | Editor | Select a recipient and complete the distribution |
+| `GET /submissions/{id}/snapshots` | Editor, assigned Reviewer | List submitted document versions |
+| `GET /submissions/{id}/snapshots/{snapshotId}/content` | Editor, assigned Reviewer | Download a document version |
+| `GET /submissions/{id}/decision-attempts` | Editor, assigned Reviewer | List review rounds and outcomes |
+| `GET /submissions/{id}/audit` | Editor, assigned Reviewer | Get the audit trail. Filters: `page`, `pageSize` |
 
 Access is always limited to the country of the submission. Errors follow RFC 9457 Problem Details with a machine-readable `code`, for example `invalid_workflow_transition`.
 
-## Postman
+## Testing
 
-1. Start the application with `docker compose up --build`.
+### Unit and integration tests
+
+```bash
+dotnet test                                              # all tests, requires Docker
+dotnet test --project tests/CountrySubmission.UnitTests  # unit tests only
+```
+
+Integration tests run against PostgreSQL in a container started by Testcontainers. They cover the workflow, authorization, concurrency, transaction rollback and protection of the history.
+
+### Manual testing with Postman
+
+1. Start the application.
 2. In Postman select **Import** and choose [postman/CountryDocumentSubmission.postman_collection.json](postman/CountryDocumentSubmission.postman_collection.json).
-
-### Business flow step by step
 
 To change the user, send the request with that name in folder **1. Switch user**. Then send the listed request from folder **2. Requests as the current user**. IDs are filled in automatically.
 
@@ -164,18 +221,17 @@ To change the user, send the request with that name in folder **1. Switch user**
 
 If the Reviewer is unavailable after step 4 or 8, Alice can send **Withdraw from review**. The status returns to Draft and another Reviewer can be assigned.
 
-### Automated runs
+### Automated testing with Postman
 
 Right-click a folder, select **Run** and start the run. All tests should pass.
 
 - **3. Complete workflow**: the full process from creation to distribution
 - **4. Rules that must hold**: rejected requests, such as missing permissions and invalid transitions
 
-## Example with curl
+### Testing with curl
 
-Run this from the repository root in Bash (Git Bash works on Windows), with the API running.
+The script runs the complete workflow. Run it from the repository root in Bash (Git Bash on Windows) while the application is running.
 
-<!-- example:start -->
 ```bash
 API=http://localhost:8080
 BG=10000000-0000-0000-0000-000000000001
@@ -230,7 +286,6 @@ curl -s $API/submissions/$ID/snapshots/$SNAPSHOT/content -H "$ALICE" | cmp - doc
 # 14. Read the audit trail
 curl -s $API/submissions/$ID/audit -H "$ALICE"; echo
 ```
-<!-- example:end -->
 
 ## Trade-offs
 
@@ -250,45 +305,3 @@ curl -s $API/submissions/$ID/audit -H "$ALICE"; echo
 - No malware scanning of uploaded files
 - Documents are loaded in memory during upload and download
 - No notification when two Editors replace the same draft one after the other; the last upload is used and both are audited
-
-## Solution structure
-
-```text
-src/
-  Api/
-    CountrySubmission.Api                      REST API and composition root
-  Application/
-    CountrySubmission.Submissions              Domain model, handlers, persistence
-    CountrySubmission.Submissions.Contracts    Commands, queries, DTOs
-  Common/
-    CountrySubmission.Common.Configuration     Strongly typed configuration
-    CountrySubmission.Common.Infrastructure    Cross-cutting concerns
-tests/
-  CountrySubmission.UnitTests
-  CountrySubmission.IntegrationTests
-```
-
-Requirements are mapped to code and tests in [docs/requirements-traceability.md](docs/requirements-traceability.md).
-
-### Settings
-
-The `Database` section in `appsettings.json` can be overridden with environment variables, for example `Database__ConnectionString`.
-
-| Setting | Default | Development |
-|---|---|---|
-| `ConnectionString` | none, required | local PostgreSQL |
-| `ApplyMigrationsOnStartup` | `false` | `true` |
-| `SeedDemoData` | `false` | `true` |
-
-### Migrations
-
-Migrations are applied at startup in Development. To create or apply them manually:
-
-```bash
-dotnet tool restore
-dotnet ef migrations add <Name> --project src/Application/CountrySubmission.Submissions --output-dir Infrastructure/Data/Migrations
-dotnet ef database update --project src/Application/CountrySubmission.Submissions \
-  --connection "Host=localhost;Port=5433;Database=country_submissions;Username=postgres;Password=local-development-only"
-```
-
-New migration classes should be changed from `public` to `internal`.
