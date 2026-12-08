@@ -10,6 +10,7 @@ internal sealed class Submission
     private readonly List<DocumentSnapshot> _snapshots = [];
     private readonly List<DecisionAttempt> _decisionAttempts = [];
     private readonly List<AuditEntry> _auditEntries = [];
+    private readonly List<Guid> _contributorIds = [];
 
     private Submission()
     {
@@ -43,6 +44,8 @@ internal sealed class Submission
 
     public Distribution? Distribution { get; private set; }
 
+    public IReadOnlyCollection<Guid> ContributorIds => _contributorIds.AsReadOnly();
+
     public IReadOnlyCollection<DocumentSnapshot> Snapshots => _snapshots.AsReadOnly();
 
     public IReadOnlyCollection<DecisionAttempt> DecisionAttempts => _decisionAttempts.AsReadOnly();
@@ -69,7 +72,7 @@ internal sealed class Submission
     public void UploadDocument(Guid actorId, DocumentFile file, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(file);
-        EnsureActorIsOwningEditor(actorId);
+        EnsureActorIsNotAssignedReviewer(actorId);
         var nextStatus = SubmissionStateMachine.Next(Status, WorkflowAction.UploadDocument);
 
         var action = DraftDocument is null ? AuditAction.DocumentUploaded : AuditAction.DocumentReplaced;
@@ -92,9 +95,9 @@ internal sealed class Submission
 
     public void AssignReviewer(Guid actorId, Guid reviewerId, UserCountryRole? reviewerRole, DateTimeOffset now)
     {
-        EnsureActorIsOwningEditor(actorId);
+        EnsureActorIsNotAssignedReviewer(actorId);
         var nextStatus = SubmissionStateMachine.Next(Status, WorkflowAction.AssignReviewer);
-        EnsureReviewerIsEligible(reviewerId, reviewerRole);
+        EnsureReviewerIsEligible(actorId, reviewerId, reviewerRole);
 
         if (AssignedReviewerId == reviewerId)
         {
@@ -115,7 +118,7 @@ internal sealed class Submission
 
     public void SubmitForReview(Guid actorId, UserCountryRole? reviewerRole, DateTimeOffset now)
     {
-        EnsureActorIsOwningEditor(actorId);
+        EnsureActorIsNotAssignedReviewer(actorId);
         var nextStatus = SubmissionStateMachine.Next(Status, WorkflowAction.SubmitForReview);
 
         if (DraftDocument is null)
@@ -132,7 +135,7 @@ internal sealed class Submission
                 "Assign a Reviewer before submitting for review.");
         }
 
-        EnsureReviewerIsEligible(reviewerId, reviewerRole);
+        EnsureReviewerIsEligible(actorId, reviewerId, reviewerRole);
 
         AttemptCount++;
         var snapshot = new DocumentSnapshot(DraftDocument, AttemptCount, actorId, now);
@@ -179,9 +182,25 @@ internal sealed class Submission
         }, attempt.SnapshotId, attempt.Id);
     }
 
+    public void WithdrawFromReview(Guid actorId, DateTimeOffset now)
+    {
+        EnsureActorIsNotAssignedReviewer(actorId);
+        var nextStatus = SubmissionStateMachine.Next(Status, WorkflowAction.WithdrawFromReview);
+        var attempt = GetCurrentAttempt(CurrentDecisionAttemptId);
+
+        attempt.Withdraw(actorId, now);
+        CurrentDecisionAttemptId = null;
+
+        RecordChange(nextStatus, AuditAction.WithdrawnFromReview, actorId, now, new()
+        {
+            [AuditDetailKeys.SnapshotVersion] = attempt.AttemptNumber.ToString(),
+            [AuditDetailKeys.ReviewerId] = attempt.AssignedReviewerId.ToString()
+        }, attempt.SnapshotId, attempt.Id);
+    }
+
     public void CompleteDistribution(Guid actorId, Recipient? recipient, DateTimeOffset now)
     {
-        EnsureActorIsOwningEditor(actorId);
+        EnsureActorIsNotAssignedReviewer(actorId);
         var nextStatus = SubmissionStateMachine.Next(Status, WorkflowAction.CompleteDistribution);
 
         if (recipient is null || recipient.CountryId != CountryId)
@@ -203,29 +222,29 @@ internal sealed class Submission
         }, approvedSnapshotId, CurrentDecisionAttemptId);
     }
 
-    private void EnsureActorIsOwningEditor(Guid actorId)
+    private void EnsureActorIsNotAssignedReviewer(Guid actorId)
     {
-        if (actorId != EditorId)
+        if (actorId == AssignedReviewerId)
         {
-            throw new AccessDeniedException("Only the Editor who created the submission may do this.");
+            throw new AccessDeniedException("The assigned Reviewer cannot act as an Editor of the submission.");
         }
     }
 
     private void EnsureActorIsAssignedReviewer(Guid actorId)
     {
-        if (actorId != AssignedReviewerId || actorId == EditorId)
+        if (actorId != AssignedReviewerId || _contributorIds.Contains(actorId))
         {
             throw new AccessDeniedException("Only the assigned Reviewer may decide on the submission.");
         }
     }
 
-    private void EnsureReviewerIsEligible(Guid reviewerId, UserCountryRole? role)
+    private void EnsureReviewerIsEligible(Guid actorId, Guid reviewerId, UserCountryRole? role)
     {
-        if (reviewerId == EditorId)
+        if (reviewerId == actorId || _contributorIds.Contains(reviewerId))
         {
             throw new BusinessRuleViolationException(
                 SubmissionErrorCodes.ReviewerNotEligible,
-                "Editors cannot review their own submission.");
+                "Editors cannot review a submission they have worked on.");
         }
 
         var isCountryReviewer = role is { Role: CountryRole.Reviewer }
@@ -240,7 +259,7 @@ internal sealed class Submission
         }
     }
 
-    private DecisionAttempt GetCurrentAttempt(Guid requestedAttemptId)
+    private DecisionAttempt GetCurrentAttempt(Guid? requestedAttemptId)
     {
         if (requestedAttemptId != CurrentDecisionAttemptId)
         {
@@ -268,6 +287,11 @@ internal sealed class Submission
         UpdatedAt = now;
         ConcurrencyToken = Guid.NewGuid();
         AuditEntryCount++;
+
+        if (actorId != AssignedReviewerId && !_contributorIds.Contains(actorId))
+        {
+            _contributorIds.Add(actorId);
+        }
 
         _auditEntries.Add(new AuditEntry(
             Id,

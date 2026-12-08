@@ -804,6 +804,25 @@
                   }
                 }
               }
+            },
+            {
+              "name": "Withdraw from review",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}/withdraw",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}",
+                    "withdraw"
+                  ]
+                },
+                "description": "For Editors, for example when the Reviewer is unavailable."
+              }
             }
           ]
         },
@@ -2611,7 +2630,7 @@
               ]
             },
             {
-              "name": "Elena, another BG Editor, does not see it",
+              "name": "Elena, another BG Editor, can open it",
               "request": {
                 "method": "GET",
                 "header": [],
@@ -2652,8 +2671,9 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test('Status is 404', () => pm.response.to.have.status(404));",
-                      "pm.test('Error code is not_found', () => pm.expect(pm.response.json().code).to.eql('not_found'));"
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Submission is PendingReview', () => pm.expect(pm.response.json().status).to.eql('PendingReview'));",
+                      "pm.test('Elena can withdraw it', () => pm.expect(pm.response.json().availableActions).to.eql(['WithdrawFromReview']));"
                     ]
                   }
                 }
@@ -2754,6 +2774,271 @@
                     "exec": [
                       "pm.test('Status is 403', () => pm.response.to.have.status(403));",
                       "pm.test('Error code is forbidden', () => pm.expect(pm.response.json().code).to.eql('forbidden'));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "When the Reviewer is unavailable",
+          "item": [
+            {
+              "name": "Bob, the Reviewer, cannot withdraw it",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/withdraw",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "withdraw"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{bob}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Error code is forbidden', () => pm.expect(pm.response.json().code).to.eql('forbidden'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Elena withdraws it for Alice",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/withdraw",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "withdraw"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{elena}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Submission is Draft', () => pm.expect(pm.response.json().status).to.eql('Draft'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "The withdrawn round stays in the history",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/decision-attempts",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "decision-attempts"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Outcome is Withdrawn', () => pm.expect(pm.response.json()[0].outcome).to.eql('Withdrawn'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Elena worked on it and cannot become its Reviewer",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/reviewer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "reviewer"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reviewerId\": \"{{elena}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Error code is reviewer_not_eligible', () => pm.expect(pm.response.json().code).to.eql('reviewer_not_eligible'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Alice resubmits it to Bob",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{ruleSubmissionId}}/submit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{ruleSubmissionId}}",
+                    "submit"
+                  ]
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-User-Id",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{alice}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Submission is PendingReview', () => pm.expect(pm.response.json().status).to.eql('PendingReview'));",
+                      "if (pm.response.code < 300) { pm.collectionVariables.set('ruleAttemptId', pm.response.json().currentDecisionAttemptId); }"
                     ]
                   }
                 }

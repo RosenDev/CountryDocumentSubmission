@@ -45,6 +45,7 @@ public sealed class TransactionTests(ApiFixture fixture) : IntegrationTest(fixtu
         {
             await ShouldCrashAsync(Bob.ApproveAsync(pending.Id, pending.CurrentDecisionAttemptId));
             await ShouldCrashAsync(Bob.ReturnAsync(pending.Id, pending.CurrentDecisionAttemptId));
+            await ShouldCrashAsync(Alice.WithdrawAsync(pending.Id));
         });
         await AssertUnchangedAsync(pending, snapshots: 1, auditEntries: 4);
         Assert.Equal("Pending", (await Alice.AttemptsAsync(pending.Id)).Single().Outcome);

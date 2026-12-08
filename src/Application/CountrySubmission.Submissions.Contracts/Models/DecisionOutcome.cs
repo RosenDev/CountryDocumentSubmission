@@ -4,5 +4,6 @@ public enum DecisionOutcome
 {
     Pending,
     Approved,
-    Returned
+    Returned,
+    Withdrawn
 }

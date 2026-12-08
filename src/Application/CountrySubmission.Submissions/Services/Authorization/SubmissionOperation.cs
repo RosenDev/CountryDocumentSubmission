@@ -11,6 +11,7 @@ internal enum SubmissionOperation
     UpdateDocument,
     AssignReviewer,
     Submit,
+    Withdraw,
     Approve,
     Return,
     CompleteDistribution

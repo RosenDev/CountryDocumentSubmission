@@ -13,6 +13,7 @@ internal static class SubmissionStateMachine
 
         [(SubmissionStatus.PendingReview, WorkflowAction.Approve)] = SubmissionStatus.Approved,
         [(SubmissionStatus.PendingReview, WorkflowAction.ReturnForRevision)] = SubmissionStatus.ReturnedForRevision,
+        [(SubmissionStatus.PendingReview, WorkflowAction.WithdrawFromReview)] = SubmissionStatus.Draft,
 
         [(SubmissionStatus.ReturnedForRevision, WorkflowAction.UploadDocument)] = SubmissionStatus.ReturnedForRevision,
         [(SubmissionStatus.ReturnedForRevision, WorkflowAction.AssignReviewer)] = SubmissionStatus.ReturnedForRevision,

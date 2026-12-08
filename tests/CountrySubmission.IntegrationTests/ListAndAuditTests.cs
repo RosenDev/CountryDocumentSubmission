@@ -8,13 +8,14 @@ namespace CountrySubmission.IntegrationTests;
 public sealed class ListAndAuditTests(ApiFixture fixture) : IntegrationTest(fixture)
 {
     [Fact]
-    public async Task List_contains_only_submissions_the_user_is_involved_in()
+    public async Task List_contains_only_submissions_the_user_may_read()
     {
         var submission = await PendingReviewAsync();
 
         Assert.Contains(submission.Id, await AllIdsAsync(Alice));
+        Assert.Contains(submission.Id, await AllIdsAsync(Elena));
         Assert.Contains(submission.Id, await AllIdsAsync(Bob));
-        foreach (var user in new[] { George, Elena, Maria, John })
+        foreach (var user in new[] { George, Maria, John })
         {
             Assert.DoesNotContain(submission.Id, await AllIdsAsync(user));
         }
@@ -23,18 +24,21 @@ public sealed class ListAndAuditTests(ApiFixture fixture) : IntegrationTest(fixt
     [Fact]
     public async Task List_is_paged_newest_first_and_can_be_filtered()
     {
+        var firstCountry = await Fixture.CreateCountryAsync("X1");
+        var secondCountry = await Fixture.CreateCountryAsync("X2");
+        var reviewerId = await Fixture.CreateUserAsync((secondCountry, CountryRole.Reviewer));
         var editor = ClientFor(await Fixture.CreateUserAsync(
-            (DemoData.Bulgaria, CountryRole.Editor),
-            (DemoData.Germany, CountryRole.Editor)));
+            (firstCountry, CountryRole.Editor),
+            (secondCountry, CountryRole.Editor)));
         var ids = new List<Guid>();
         for (var i = 0; i < 5; i++)
         {
-            var country = i == 0 ? DemoData.Germany : DemoData.Bulgaria;
+            var country = i == 0 ? firstCountry : secondCountry;
             ids.Add((await editor.CreateAsync(country).ReadSubmissionAsync()).Id);
         }
 
         await editor.UploadAsync(ids[4], TestDocuments.Pdf()).ReadSubmissionAsync();
-        await editor.AssignAsync(ids[4], DemoData.Bob).ReadSubmissionAsync();
+        await editor.AssignAsync(ids[4], reviewerId).ReadSubmissionAsync();
         await editor.SubmitAsync(ids[4]).ReadSubmissionAsync();
 
         Task<PageBody<SubmissionBody>> List(string query) =>
@@ -46,7 +50,7 @@ public sealed class ListAndAuditTests(ApiFixture fixture) : IntegrationTest(fixt
         Assert.Empty((await List("page=1000000&pageSize=100")).Items);
 
         Assert.Equal([ids[4]], (await List("status=PendingReview")).Items.Select(s => s.Id));
-        Assert.Equal([ids[0]], (await List($"countryId={DemoData.Germany}&status=Draft")).Items.Select(s => s.Id));
+        Assert.Equal([ids[0]], (await List($"countryId={firstCountry}&status=Draft")).Items.Select(s => s.Id));
         Assert.Empty((await List("status=Completed")).Items);
     }
 

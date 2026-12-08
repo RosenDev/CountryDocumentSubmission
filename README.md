@@ -10,13 +10,13 @@ Each submission for review creates an immutable document snapshot. All workflow 
 ## Contents
 
 - [Technology and architecture](#technology-and-architecture)
+- [Assumptions](#assumptions)
 - [Running the application](#running-the-application)
 - [Running the tests](#running-the-tests)
 - [Authentication](#authentication)
 - [Endpoints](#endpoints)
 - [Postman](#postman)
 - [Example with curl](#example-with-curl)
-- [Assumptions](#assumptions)
 - [Trade-offs](#trade-offs)
 - [Limitations](#limitations)
 - [Solution structure](#solution-structure)
@@ -32,6 +32,41 @@ Each submission for review creates an immutable document snapshot. All workflow 
 - Docker Compose, OpenAPI and Swagger UI
 
 Details are in [docs/architecture.md](docs/architecture.md).
+
+## Assumptions
+
+The assignment leaves several questions open. The implementation is based on the following assumptions.
+
+### Key assumptions
+
+| Open question | Assumption | Implementation |
+|---|---|---|
+| Who owns a submission: one Editor or the country team? | The country team. Any Editor of the country can continue the work of a colleague | Editors are authorized by country. The audit trail records who performed each action |
+| Who can review a submission when a user has both roles? | Only a user who has not worked on it (separation of duties) | Contributors are stored with the submission and cannot be assigned as Reviewer. The assigned Reviewer cannot edit |
+| What happens when the Reviewer is unavailable? | An Editor can withdraw the submission from review and assign another Reviewer | `POST /submissions/{id}/withdraw` returns it to Draft. The attempt and its snapshot stay in the history as Withdrawn |
+| What happens when a user loses a role? | The change applies immediately | Roles are checked on every request, and the Reviewer's role again on submission |
+| Which version does a decision apply to? | Only the current one. A decision on an outdated version is rejected | Approve and return require the ID of the current decision attempt |
+
+### Other assumptions
+
+**Access**
+
+- A user can have different roles in different countries.
+- A submission is visible to the Editors of its country and to the assigned Reviewer. Reviewers do not see the draft.
+- Reading a submission without access returns `404`. Changing it returns `403`.
+
+**Workflow**
+
+- The document is locked during review and after approval.
+- The Reviewer can be changed in Draft and ReturnedForRevision.
+- A reason is required when a submission is returned.
+- Every submission for review creates a new snapshot, including when the file is the same.
+- A submission has one recipient, from its own country. Recipients are not application users.
+
+**Documents and audit**
+
+- Supported formats are PDF and DOCX, up to 10 MB.
+- The audit trail contains successful actions. All times are in UTC.
 
 ## Running the application
 
@@ -83,24 +118,25 @@ Countries: BG `10000000-0000-0000-0000-000000000001`, DE `10000000-0000-0000-000
 
 | Method and path | Who | What |
 |---|---|---|
-| `POST /submissions` | Editor of the country | Create a draft |
-| `GET /submissions` | Anyone signed in | Your own or assigned submissions; `countryId`, `status`, `page`, `pageSize` |
-| `GET /submissions/{id}` | Owner, assigned Reviewer | State, distribution and the actions available to you |
-| `PUT /submissions/{id}/document` | Owner | Upload or replace the draft (multipart field `file`) |
-| `GET /submissions/{id}/document` | Owner | Download the draft |
-| `GET /countries/{id}/reviewers` | Editor of the country | Reviewers you can assign |
-| `PUT /submissions/{id}/reviewer` | Owner | Assign or change the Reviewer |
-| `POST /submissions/{id}/submit` | Owner | Submit or resubmit for review |
+| `POST /submissions` | Editor | Create a draft |
+| `GET /submissions` | Editor, Reviewer | Submissions of your countries or assigned to you; `countryId`, `status`, `page`, `pageSize` |
+| `GET /submissions/{id}` | Editor, assigned Reviewer | State, distribution and the actions available to you |
+| `PUT /submissions/{id}/document` | Editor | Upload or replace the draft (multipart field `file`) |
+| `GET /submissions/{id}/document` | Editor | Download the draft |
+| `GET /countries/{id}/reviewers` | Editor | Reviewers you can assign |
+| `PUT /submissions/{id}/reviewer` | Editor | Assign or change the Reviewer |
+| `POST /submissions/{id}/submit` | Editor | Submit or resubmit for review |
 | `POST /submissions/{id}/approve` | Assigned Reviewer | Approve the current attempt |
 | `POST /submissions/{id}/return` | Assigned Reviewer | Return the current attempt with a reason |
-| `GET /countries/{id}/recipients` | Editor of the country | Recipients you can select |
-| `POST /submissions/{id}/distribution` | Owner | Select the recipient and complete |
-| `GET /submissions/{id}/snapshots` | Owner, assigned Reviewer | Submitted versions, without content |
-| `GET /submissions/{id}/snapshots/{snapshotId}/content` | Owner, assigned Reviewer | Download one version |
-| `GET /submissions/{id}/decision-attempts` | Owner, assigned Reviewer | Review rounds and outcomes |
-| `GET /submissions/{id}/audit` | Owner, assigned Reviewer | Audit trail; `page`, `pageSize` |
+| `POST /submissions/{id}/withdraw` | Editor | Withdraw from review |
+| `GET /countries/{id}/recipients` | Editor | Recipients you can select |
+| `POST /submissions/{id}/distribution` | Editor | Select the recipient and complete |
+| `GET /submissions/{id}/snapshots` | Editor, assigned Reviewer | Submitted versions, without content |
+| `GET /submissions/{id}/snapshots/{snapshotId}/content` | Editor, assigned Reviewer | Download one version |
+| `GET /submissions/{id}/decision-attempts` | Editor, assigned Reviewer | Review rounds and outcomes |
+| `GET /submissions/{id}/audit` | Editor, assigned Reviewer | Audit trail; `page`, `pageSize` |
 
-Errors follow RFC 9457 Problem Details with a machine-readable `code`, for example `invalid_workflow_transition`.
+Access is always limited to the country of the submission. Errors follow RFC 9457 Problem Details with a machine-readable `code`, for example `invalid_workflow_transition`.
 
 ## Postman
 
@@ -174,36 +210,6 @@ curl -s $API/submissions/$ID/audit -H "$ALICE"; echo
 ```
 <!-- example:end -->
 
-## Assumptions
-
-**Access**
-
-1. Only the Editor who created a submission can change, submit or distribute it.
-2. A user can have different roles in different countries, or both roles in one country.
-3. A user cannot review their own submission.
-4. The Reviewer's role is checked on assignment, on submission and on decision.
-5. A submission is visible to its Editor and to the currently assigned Reviewer. Reviewers do not see the draft.
-6. Reading another user's submission returns `404`. Changing it returns `403`.
-
-**Workflow**
-
-7. The Reviewer can be changed in Draft and ReturnedForRevision.
-8. The document is locked during review and after approval.
-9. A reason is required when a submission is returned.
-10. Every submission for review creates a new snapshot, including when the file is the same.
-11. Approve and return requests contain the ID of the reviewed attempt.
-
-**Distribution**
-
-12. Recipients are separate records and belong to one country.
-13. A submission has one recipient, from its own country.
-
-**Documents and audit**
-
-14. Supported formats are PDF and DOCX, up to 10 MB.
-15. The audit trail contains successful actions.
-16. All times are in UTC.
-
 ## Trade-offs
 
 | Decision | Trade-off |
@@ -221,8 +227,7 @@ curl -s $API/submissions/$ID/audit -H "$ALICE"; echo
 - No production authentication
 - No malware scanning of uploaded files
 - Documents are loaded in memory during upload and download
-- A submission cannot be transferred to another Editor
-- A submission in review cannot be withdrawn or reassigned if the Reviewer is unavailable
+- No notification when two Editors replace the same draft one after the other; the last upload is used and both are audited
 
 ## Solution structure
 

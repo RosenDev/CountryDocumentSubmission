@@ -38,6 +38,8 @@ public sealed class ApiClient
     public Task<HttpResponseMessage> ReturnAsync(Guid id, Guid? decisionAttemptId, string? reason = "Please revise.") =>
         Http.PostAsJsonAsync($"/submissions/{id}/return", new { decisionAttemptId, reason });
 
+    public Task<HttpResponseMessage> WithdrawAsync(Guid id) => Http.PostAsync($"/submissions/{id}/withdraw", null);
+
     public Task<HttpResponseMessage> DistributeAsync(Guid id, Guid recipientId) =>
         Http.PostAsJsonAsync($"/submissions/{id}/distribution", new { recipientId });
 

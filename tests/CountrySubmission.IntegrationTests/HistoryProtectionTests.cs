@@ -63,6 +63,8 @@ public sealed class HistoryProtectionTests(ApiFixture fixture) : IntegrationTest
     [InlineData("""UPDATE "Submissions" SET "Status" = 'Anything' WHERE "Id" = '{0}'""")]
     [InlineData("""UPDATE "Submissions" SET "AssignedReviewerId" = "EditorId" WHERE "Id" = '{0}'""")]
     [InlineData("""UPDATE "DecisionAttempts" SET "Outcome" = 'Returned' WHERE "SubmissionId" = '{0}'""")]
+    [InlineData("""UPDATE "DecisionAttempts" SET "Outcome" = 'Withdrawn', "DecidedBy" = "AssignedReviewerId", "DecidedAt" = now() WHERE "SubmissionId" = '{0}'""")]
+    [InlineData("""UPDATE "DecisionAttempts" SET "Outcome" = 'Approved', "DecidedBy" = "SubmittedBy", "DecidedAt" = now() WHERE "SubmissionId" = '{0}'""")]
     public async Task Database_rejects_impossible_states(string sql)
     {
         var pending = await PendingReviewAsync();

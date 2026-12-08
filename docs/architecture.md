@@ -54,7 +54,7 @@ Queries use `ISubmissionReadRepository`, which projects directly to DTOs with no
 
 ## Domain model
 
-`Submission` is the aggregate root and the consistency boundary. It encapsulates the business invariants and exposes the workflow operations as methods: `UploadDocument`, `AssignReviewer`, `SubmitForReview`, `Approve`, `ReturnForRevision` and `CompleteDistribution`.
+`Submission` is the aggregate root and the consistency boundary. It encapsulates the business invariants and exposes the workflow operations as methods: `UploadDocument`, `AssignReviewer`, `SubmitForReview`, `Approve`, `ReturnForRevision`, `WithdrawFromReview` and `CompleteDistribution`.
 
 | Entity | Description |
 |---|---|
@@ -72,6 +72,7 @@ stateDiagram-v2
     Draft --> PendingReview: submit
     PendingReview --> ReturnedForRevision: return
     ReturnedForRevision --> PendingReview: resubmit
+    PendingReview --> Draft: withdraw
     PendingReview --> Approved: approve
     Approved --> Completed: distribute
     Completed --> [*]
@@ -106,18 +107,20 @@ sequenceDiagram
 
 Each submission for review creates an immutable `DocumentSnapshot` and a new `DecisionAttempt`. On approval the aggregate stores the reference to the approved snapshot, which is also used by the distribution.
 
-Snapshots, distributions and audit entries are append-only. Decision attempts are finalized once. Immutability is enforced at application level in `SubmissionDbContext` and at database level with triggers. The integrity of a snapshot is verified with its SHA-256 hash on download.
+Snapshots, distributions and audit entries are append-only. Decision attempts are closed once, as Approved, Returned or Withdrawn. Immutability is enforced at application level in `SubmissionDbContext` and at database level with triggers. The integrity of a snapshot is verified with its SHA-256 hash on download.
 
 ## Authentication and authorization
 
 Development uses a custom authentication handler based on the `X-User-Id` header. All controllers require an authenticated user, and a fallback policy covers the remaining endpoints.
 
-Authorization is resource-based and scoped by country. It combines the user's relation to the submission with their role in the submission's country.
+Authorization is resource-based and scoped by country. Editors have access to all submissions of their country. Reviewers have access to the submissions assigned to them.
 
-| Operation | Owning Editor | Assigned Reviewer |
+Separation of duties is an invariant of the aggregate. Every Editor who works on a submission is added to `ContributorIds`, and a contributor cannot be assigned as its Reviewer. A check constraint enforces the same rule in the database.
+
+| Operation | Country Editor | Assigned Reviewer |
 |---|---|---|
 | Read submission, snapshots, attempts and audit trail | yes | yes |
-| Manage the draft, assign a Reviewer, submit, distribute | yes | no |
+| Manage the draft, assign a Reviewer, submit, withdraw, distribute | yes | no |
 | Approve, return | no | yes |
 
 List queries apply the same rules at database level.

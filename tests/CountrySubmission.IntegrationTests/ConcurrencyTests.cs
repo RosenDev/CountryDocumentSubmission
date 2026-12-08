@@ -46,6 +46,42 @@ public sealed class ConcurrencyTests : IntegrationTest, IDisposable
     }
 
     [Fact]
+    public async Task Approve_and_withdraw_at_the_same_time_yield_exactly_one_outcome()
+    {
+        for (var round = 0; round < Rounds; round++)
+        {
+            var pending = await PendingReviewAsync();
+
+            var winner = await RaceAsync(
+                () => Bob.ApproveAsync(pending.Id, pending.CurrentDecisionAttemptId),
+                () => Alice.WithdrawAsync(pending.Id));
+
+            var final = await Alice.GetAsync(pending.Id);
+            Assert.Equal(winner == 0 ? "Approved" : "Draft", final.Status);
+            Assert.Equal(winner == 0, final.ApprovedSnapshotId is not null);
+            Assert.Equal(winner == 0 ? "Approved" : "Withdrawn", (await Alice.AttemptsAsync(pending.Id)).Single().Outcome);
+        }
+    }
+
+    [Fact]
+    public async Task Editor_who_starts_working_while_being_assigned_never_becomes_the_reviewer()
+    {
+        for (var round = 0; round < Rounds; round++)
+        {
+            var ready = await ReadyToSubmitAsync();
+
+            var winner = await RaceAsync(
+                () => Alice.AssignAsync(ready.Id, DemoData.Elena),
+                () => Elena.UploadAsync(ready.Id, TestDocuments.Pdf("by Elena")));
+
+            Assert.Equal(winner == 0 ? DemoData.Elena : DemoData.Bob, (await Alice.GetAsync(ready.Id)).AssignedReviewerId);
+            Assert.Equal(
+                TestDocuments.Pdf(winner == 0 ? "A" : "by Elena"),
+                await Alice.Http.GetByteArrayAsync($"/submissions/{ready.Id}/document"));
+        }
+    }
+
+    [Fact]
     public async Task Double_submit_creates_one_snapshot_and_one_attempt()
     {
         for (var round = 0; round < Rounds; round++)

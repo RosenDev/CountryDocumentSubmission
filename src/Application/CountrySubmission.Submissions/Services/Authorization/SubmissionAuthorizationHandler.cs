@@ -18,24 +18,13 @@ internal sealed class SubmissionAuthorizationHandler(ICountryRepository countrie
             return;
         }
 
-        var requiredRole = RoleThroughRelation(userId, submission);
+        var role = userId == submission.AssignedReviewerId ? CountryRole.Reviewer : CountryRole.Editor;
 
-        if (requiredRole is { } role
-            && IsPermitted(role, requirement.Operation)
+        if (IsPermitted(role, requirement.Operation)
             && await countries.FindRoleAsync(userId, submission.CountryId, role, CancellationToken.None) is not null)
         {
             context.Succeed(requirement);
         }
-    }
-
-    private static CountryRole? RoleThroughRelation(Guid userId, SubmissionResource submission)
-    {
-        if (userId == submission.EditorId)
-        {
-            return CountryRole.Editor;
-        }
-
-        return userId == submission.AssignedReviewerId ? CountryRole.Reviewer : null;
     }
 
     private static bool IsPermitted(CountryRole role, SubmissionOperation operation) => operation switch
@@ -50,6 +39,7 @@ internal sealed class SubmissionAuthorizationHandler(ICountryRepository countrie
             or SubmissionOperation.UpdateDocument
             or SubmissionOperation.AssignReviewer
             or SubmissionOperation.Submit
+            or SubmissionOperation.Withdraw
             or SubmissionOperation.CompleteDistribution => role == CountryRole.Editor,
 
         SubmissionOperation.Approve

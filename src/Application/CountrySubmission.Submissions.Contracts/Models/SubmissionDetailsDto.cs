@@ -4,7 +4,7 @@ namespace CountrySubmission.Submissions.Contracts.Models;
 
 public sealed record SubmissionDetailsDto : SubmissionDto
 {
-    [Description("Metadata of the working document. Visible to the owning Editor only.")]
+    [Description("Metadata of the working document. Visible to the Editors of the country.")]
     public required DraftDocumentDto? DraftDocument { get; init; }
 
     [Description("The completed distribution step, if any.")]

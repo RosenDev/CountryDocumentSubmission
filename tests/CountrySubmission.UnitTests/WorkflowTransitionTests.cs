@@ -15,6 +15,7 @@ public sealed class WorkflowTransitionTests
         [(SubmissionStatus.Draft, WorkflowAction.SubmitForReview)] = SubmissionStatus.PendingReview,
         [(SubmissionStatus.PendingReview, WorkflowAction.Approve)] = SubmissionStatus.Approved,
         [(SubmissionStatus.PendingReview, WorkflowAction.ReturnForRevision)] = SubmissionStatus.ReturnedForRevision,
+        [(SubmissionStatus.PendingReview, WorkflowAction.WithdrawFromReview)] = SubmissionStatus.Draft,
         [(SubmissionStatus.ReturnedForRevision, WorkflowAction.UploadDocument)] = SubmissionStatus.ReturnedForRevision,
         [(SubmissionStatus.ReturnedForRevision, WorkflowAction.AssignReviewer)] = SubmissionStatus.ReturnedForRevision,
         [(SubmissionStatus.ReturnedForRevision, WorkflowAction.SubmitForReview)] = SubmissionStatus.PendingReview,
@@ -95,6 +96,9 @@ public sealed class WorkflowTransitionTests
                 break;
             case WorkflowAction.ReturnForRevision:
                 submission.ReturnForRevision(Reviewer, attemptId, "Fix it", Now);
+                break;
+            case WorkflowAction.WithdrawFromReview:
+                submission.WithdrawFromReview(Editor, Now);
                 break;
             case WorkflowAction.CompleteDistribution:
                 submission.CompleteDistribution(Editor, LocalRecipient, Now);

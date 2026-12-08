@@ -61,23 +61,31 @@ internal sealed class DecisionAttempt
         ReturnReason = validReason;
     }
 
+    internal void Withdraw(Guid editorId, DateTimeOffset withdrawnAt) =>
+        Close(DecisionOutcome.Withdrawn, editorId, withdrawnAt);
+
     private void Decide(DecisionOutcome outcome, Guid reviewerId, DateTimeOffset decidedAt)
     {
-        if (Outcome != DecisionOutcome.Pending)
-        {
-            throw new BusinessRuleViolationException(
-                SubmissionErrorCodes.DecisionAttemptMismatch,
-                "This decision attempt has already been decided.");
-        }
-
         if (reviewerId != AssignedReviewerId)
         {
             throw new AccessDeniedException("Only the Reviewer assigned to this attempt may decide it.");
         }
 
+        Close(outcome, reviewerId, decidedAt);
+    }
+
+    private void Close(DecisionOutcome outcome, Guid actorId, DateTimeOffset closedAt)
+    {
+        if (Outcome != DecisionOutcome.Pending)
+        {
+            throw new BusinessRuleViolationException(
+                SubmissionErrorCodes.DecisionAttemptMismatch,
+                "This decision attempt has already been closed.");
+        }
+
         Outcome = outcome;
-        DecidedBy = reviewerId;
-        DecidedAt = decidedAt;
+        DecidedBy = actorId;
+        DecidedAt = closedAt;
     }
 
     private static string NormalizeReason(string? reason)

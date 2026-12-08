@@ -8,6 +8,7 @@ internal static class SubmissionBuilder
     public static readonly Guid CountryId = Guid.NewGuid();
     public static readonly Guid OtherCountryId = Guid.NewGuid();
     public static readonly Guid Editor = Guid.NewGuid();
+    public static readonly Guid OtherEditor = Guid.NewGuid();
     public static readonly Guid Reviewer = Guid.NewGuid();
     public static readonly Guid OtherReviewer = Guid.NewGuid();
     public static readonly DateTimeOffset Now = new(2026, 1, 15, 10, 0, 0, TimeSpan.Zero);

@@ -7,5 +7,6 @@ public enum WorkflowAction
     SubmitForReview,
     Approve,
     ReturnForRevision,
+    WithdrawFromReview,
     CompleteDistribution
 }

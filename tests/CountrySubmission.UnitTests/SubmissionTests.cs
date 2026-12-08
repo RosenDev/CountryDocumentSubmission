@@ -272,16 +272,87 @@ public sealed class SubmissionTests
     }
 
     [Fact]
-    public void Editor_actions_are_reserved_for_the_owner()
+    public void Several_editors_can_work_on_the_same_submission()
+    {
+        var submission = Draft();
+
+        submission.UploadDocument(OtherEditor, File(), Now);
+        submission.AssignReviewer(Editor, Reviewer, ReviewerRole, Now);
+        submission.SubmitForReview(OtherEditor, ReviewerRole, Now);
+
+        Assert.Equal([Editor, OtherEditor], submission.ContributorIds);
+        Assert.Equal(OtherEditor, submission.DecisionAttempts.Single().SubmittedBy);
+    }
+
+    [Fact]
+    public void Nobody_reviews_a_submission_they_have_worked_on()
+    {
+        var otherEditorAsReviewer = new UserCountryRole(OtherEditor, CountryId, CountryRole.Reviewer);
+        var submission = Draft();
+
+        AssertRule(
+            SubmissionErrorCodes.ReviewerNotEligible,
+            () => submission.AssignReviewer(OtherEditor, OtherEditor, otherEditorAsReviewer, Now));
+
+        submission.UploadDocument(OtherEditor, File(), Now);
+        AssertRule(
+            SubmissionErrorCodes.ReviewerNotEligible,
+            () => submission.AssignReviewer(Editor, OtherEditor, otherEditorAsReviewer, Now));
+        Assert.Null(submission.AssignedReviewerId);
+    }
+
+    [Fact]
+    public void Assigned_reviewer_cannot_act_as_an_editor()
     {
         var draft = ReadyToSubmit();
+        var pending = InStatus(SubmissionStatus.PendingReview);
         var approved = InStatus(SubmissionStatus.Approved);
-        var stranger = Guid.NewGuid();
 
-        Assert.Throws<AccessDeniedException>(() => draft.UploadDocument(stranger, File(), Now));
-        Assert.Throws<AccessDeniedException>(() => draft.AssignReviewer(stranger, Reviewer, ReviewerRole, Now));
+        Assert.Throws<AccessDeniedException>(() => draft.UploadDocument(Reviewer, File(), Now));
+        Assert.Throws<AccessDeniedException>(() => draft.AssignReviewer(Reviewer, OtherReviewer, OtherReviewerRole, Now));
         Assert.Throws<AccessDeniedException>(() => draft.SubmitForReview(Reviewer, ReviewerRole, Now));
+        Assert.Throws<AccessDeniedException>(() => pending.WithdrawFromReview(Reviewer, Now));
         Assert.Throws<AccessDeniedException>(() => approved.CompleteDistribution(Reviewer, LocalRecipient, Now));
+        Assert.DoesNotContain(Reviewer, approved.ContributorIds);
+    }
+
+    [Fact]
+    public void Withdrawal_closes_the_attempt_and_keeps_it_in_history()
+    {
+        var submission = InStatus(SubmissionStatus.PendingReview);
+        var attempt = submission.DecisionAttempts.Single();
+
+        submission.WithdrawFromReview(OtherEditor, Now.AddDays(3));
+
+        Assert.Equal(SubmissionStatus.Draft, submission.Status);
+        Assert.Null(submission.CurrentDecisionAttemptId);
+        Assert.Equal(DecisionOutcome.Withdrawn, attempt.Outcome);
+        Assert.Equal(OtherEditor, attempt.DecidedBy);
+        Assert.Equal(Now.AddDays(3), attempt.DecidedAt);
+        Assert.Null(attempt.ReturnReason);
+        Assert.Single(submission.Snapshots);
+
+        var entry = submission.AuditEntries.Last();
+        Assert.Equal(AuditAction.WithdrawnFromReview, entry.Action);
+        Assert.Equal(attempt.Id, entry.DecisionAttemptId);
+        Assert.Equal(attempt.SnapshotId, entry.SnapshotId);
+    }
+
+    [Fact]
+    public void Withdrawn_submission_can_go_to_another_reviewer()
+    {
+        var submission = InStatus(SubmissionStatus.PendingReview);
+        submission.WithdrawFromReview(Editor, Now);
+
+        submission.AssignReviewer(Editor, OtherReviewer, OtherReviewerRole, Now);
+        submission.SubmitForReview(Editor, OtherReviewerRole, Now);
+        submission.Approve(OtherReviewer, submission.CurrentDecisionAttemptId!.Value, Now);
+
+        Assert.Equal([1, 2], submission.Snapshots.Select(s => s.Version));
+        Assert.Equal(
+            [DecisionOutcome.Withdrawn, DecisionOutcome.Approved],
+            submission.DecisionAttempts.Select(a => a.Outcome));
+        Assert.Contains(submission.AuditEntries, e => e.Action == AuditAction.ResubmittedForReview);
     }
 
     [Fact]

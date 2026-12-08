@@ -39,7 +39,7 @@ public sealed class DocumentsController(IMediator mediator) : ControllerBase
     }
 
     [HttpGet("document")]
-    [EndpointSummary("Download the working document. Owning Editor only; Reviewers read snapshots.")]
+    [EndpointSummary("Download the working document. Editors only; Reviewers read snapshots.")]
     [ProducesResponseType<Stream>(StatusCodes.Status200OK, "application/octet-stream")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<FileContentResult> DownloadDraft(

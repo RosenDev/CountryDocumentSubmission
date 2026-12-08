@@ -11,5 +11,6 @@ public enum AuditAction
     ResubmittedForReview,
     Approved,
     ReturnedForRevision,
+    WithdrawnFromReview,
     DistributionCompleted
 }

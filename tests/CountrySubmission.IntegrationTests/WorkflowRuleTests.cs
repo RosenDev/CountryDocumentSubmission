@@ -240,6 +240,58 @@ public sealed class WorkflowRuleTests(ApiFixture fixture) : IntegrationTest(fixt
     }
 
     [Fact]
+    public async Task Withdrawn_submission_goes_to_another_reviewer_and_keeps_its_history()
+    {
+        var pending = await PendingReviewAsync();
+
+        var withdrawn = await Alice.WithdrawAsync(pending.Id).ReadSubmissionAsync();
+        Assert.Equal("Draft", withdrawn.Status);
+        Assert.Null(withdrawn.CurrentDecisionAttemptId);
+        await Bob.ApproveAsync(pending.Id, pending.CurrentDecisionAttemptId)
+            .ShouldFailAsync(HttpStatusCode.Conflict, "invalid_workflow_transition");
+
+        await Alice.AssignAsync(pending.Id, DemoData.George).ReadSubmissionAsync();
+        var resubmitted = await Alice.SubmitAsync(pending.Id).ReadSubmissionAsync();
+        await George.ApproveAsync(pending.Id, resubmitted.CurrentDecisionAttemptId).ReadSubmissionAsync();
+
+        var attempts = await Alice.AttemptsAsync(pending.Id);
+        Assert.Equal(["Withdrawn", "Approved"], attempts.Select(a => a.Outcome));
+        Assert.Equal([DemoData.Bob, DemoData.George], attempts.Select(a => a.AssignedReviewerId));
+        Assert.Equal([DemoData.Alice, DemoData.George], attempts.Select(a => a.DecidedBy!.Value));
+        Assert.Equal([false, true], (await Alice.SnapshotsAsync(pending.Id)).Select(s => s.IsApproved));
+        Assert.Contains(await Alice.AuditAsync(pending.Id), a => a.Action == "WithdrawnFromReview" && a.ActorId == DemoData.Alice);
+    }
+
+    [Fact]
+    public async Task Submission_is_not_stuck_when_the_reviewer_loses_the_role()
+    {
+        var reviewerId = await Fixture.CreateUserAsync((DemoData.Bulgaria, CountryRole.Reviewer));
+        var submission = await ReadyToSubmitAsync();
+        await Alice.AssignAsync(submission.Id, reviewerId).ReadSubmissionAsync();
+        await Alice.SubmitAsync(submission.Id).ReadSubmissionAsync();
+        await Fixture.RevokeRoleAsync(reviewerId, DemoData.Bulgaria, CountryRole.Reviewer);
+
+        await Alice.WithdrawAsync(submission.Id).ReadSubmissionAsync();
+        await Alice.AssignAsync(submission.Id, DemoData.Bob).ReadSubmissionAsync();
+
+        Assert.Equal("PendingReview", (await Alice.SubmitAsync(submission.Id).ReadSubmissionAsync()).Status);
+    }
+
+    [Theory]
+    [InlineData("Draft")]
+    [InlineData("ReturnedForRevision")]
+    [InlineData("Approved")]
+    [InlineData("Completed")]
+    public async Task Only_a_submission_in_review_can_be_withdrawn(string status)
+    {
+        var submission = await InStatusAsync(status);
+
+        await Alice.WithdrawAsync(submission.Id)
+            .ShouldFailAsync(HttpStatusCode.Conflict, "invalid_workflow_transition");
+        Assert.Equal(status, (await Alice.GetAsync(submission.Id)).Status);
+    }
+
+    [Fact]
     public async Task Returned_submission_can_go_to_a_different_reviewer()
     {
         var returned = await ReturnedAsync();
@@ -257,7 +309,7 @@ public sealed class WorkflowRuleTests(ApiFixture fixture) : IntegrationTest(fixt
 
     [Theory]
     [InlineData("Draft", new[] { "UploadDocument", "AssignReviewer", "SubmitForReview" }, new string[0])]
-    [InlineData("PendingReview", new string[0], new[] { "Approve", "ReturnForRevision" })]
+    [InlineData("PendingReview", new[] { "WithdrawFromReview" }, new[] { "Approve", "ReturnForRevision" })]
     [InlineData("ReturnedForRevision", new[] { "UploadDocument", "AssignReviewer", "SubmitForReview" }, new string[0])]
     [InlineData("Approved", new[] { "CompleteDistribution" }, new string[0])]
     [InlineData("Completed", new string[0], new string[0])]

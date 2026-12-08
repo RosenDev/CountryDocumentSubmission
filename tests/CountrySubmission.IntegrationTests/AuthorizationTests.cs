@@ -27,7 +27,7 @@ public sealed class AuthorizationTests(ApiFixture fixture) : IntegrationTest(fix
             endpoints.Where(e => e.Metadata.GetMetadata<IAllowAnonymous>() is not null).Select(e => e.RoutePattern.RawText));
 
         var protectedEndpoints = endpoints.Where(e => e.Metadata.GetMetadata<IAllowAnonymous>() is null).ToList();
-        Assert.Equal(16, protectedEndpoints.Count);
+        Assert.Equal(17, protectedEndpoints.Count);
 
         var anonymous = Fixture.Factory.CreateClient();
         foreach (var endpoint in protectedEndpoints)
@@ -101,33 +101,94 @@ public sealed class AuthorizationTests(ApiFixture fixture) : IntegrationTest(fix
     }
 
     [Fact]
-    public async Task Only_the_owning_editor_can_change_submit_or_distribute()
+    public async Task Only_editors_of_the_country_can_change_submit_withdraw_or_distribute()
     {
         var draft = await ReadyToSubmitAsync();
+        var pending = await PendingReviewAsync();
         var approved = await ApprovedAsync();
 
-        foreach (var user in new[] { Bob, George, Elena, Maria, John })
+        foreach (var user in new[] { Bob, George, Maria, John })
         {
             await user.UploadAsync(draft.Id, TestDocuments.Pdf("X")).ShouldFailAsync(HttpStatusCode.Forbidden, "forbidden");
             await user.AssignAsync(draft.Id, DemoData.George).ShouldFailAsync(HttpStatusCode.Forbidden, "forbidden");
             await user.SubmitAsync(draft.Id).ShouldFailAsync(HttpStatusCode.Forbidden, "forbidden");
+            await user.WithdrawAsync(pending.Id).ShouldFailAsync(HttpStatusCode.Forbidden, "forbidden");
             await user.DistributeAsync(approved.Id, DemoData.SofiaArchive)
                 .ShouldFailAsync(HttpStatusCode.Forbidden, "forbidden");
         }
 
         Assert.Equal("Draft", (await Alice.GetAsync(draft.Id)).Status);
+        Assert.Equal("PendingReview", (await Alice.GetAsync(pending.Id)).Status);
         Assert.Equal("Approved", (await Alice.GetAsync(approved.Id)).Status);
+    }
+
+    [Fact]
+    public async Task Another_editor_of_the_country_can_finish_the_work()
+    {
+        var id = (await Alice.CreateAsync(DemoData.Bulgaria).ReadSubmissionAsync()).Id;
+
+        await Elena.UploadAsync(id, TestDocuments.Pdf("by Elena")).ReadSubmissionAsync();
+        await Elena.AssignAsync(id, DemoData.Bob).ReadSubmissionAsync();
+        var pending = await Elena.SubmitAsync(id).ReadSubmissionAsync();
+        await Bob.ApproveAsync(id, pending.CurrentDecisionAttemptId).ReadSubmissionAsync();
+        await Elena.DistributeAsync(id, DemoData.SofiaArchive).ReadSubmissionAsync();
+
+        var final = await Alice.GetAsync(id);
+        Assert.Equal("Completed", final.Status);
+        Assert.Equal(DemoData.Alice, final.EditorId);
+        Assert.Equal(DemoData.Elena, final.Distribution!.CompletedBy);
+        Assert.Equal(
+            [DemoData.Alice, DemoData.Elena, DemoData.Elena, DemoData.Elena, DemoData.Bob, DemoData.Elena],
+            (await Alice.AuditAsync(id)).Select(a => a.ActorId));
+    }
+
+    [Fact]
+    public async Task Editor_who_worked_on_a_submission_cannot_review_it()
+    {
+        var submission = await ReadyToSubmitAsync();
+        await Elena.UploadAsync(submission.Id, TestDocuments.Pdf("by Elena")).ReadSubmissionAsync();
+
+        await Alice.AssignAsync(submission.Id, DemoData.Elena)
+            .ShouldFailAsync(HttpStatusCode.Conflict, "reviewer_not_eligible");
+        Assert.Equal(DemoData.Bob, (await Alice.GetAsync(submission.Id)).AssignedReviewerId);
+    }
+
+    [Fact]
+    public async Task Editor_cannot_take_over_the_review_of_a_colleagues_submission()
+    {
+        var submission = await ReadyToSubmitAsync();
+
+        await Elena.AssignAsync(submission.Id, DemoData.Elena)
+            .ShouldFailAsync(HttpStatusCode.Conflict, "reviewer_not_eligible");
+    }
+
+    [Fact]
+    public async Task Assigned_reviewer_with_the_editor_role_acts_only_as_reviewer()
+    {
+        var submission = await ReadyToSubmitAsync();
+        await Alice.AssignAsync(submission.Id, DemoData.Elena).ReadSubmissionAsync();
+
+        await Elena.UploadAsync(submission.Id, TestDocuments.Pdf("X")).ShouldFailAsync(HttpStatusCode.Forbidden, "forbidden");
+        await Elena.SubmitAsync(submission.Id).ShouldFailAsync(HttpStatusCode.Forbidden, "forbidden");
+        await Elena.Http.GetAsync($"/submissions/{submission.Id}/document")
+            .ShouldFailAsync(HttpStatusCode.Forbidden, "forbidden");
+
+        var pending = await Alice.SubmitAsync(submission.Id).ReadSubmissionAsync();
+        var approved = await Elena.ApproveAsync(submission.Id, pending.CurrentDecisionAttemptId).ReadSubmissionAsync();
+        Assert.Equal("Approved", approved.Status);
     }
 
     [Theory]
     [MemberData(nameof(ReadUrls))]
-    public async Task Submission_is_hidden_from_everyone_not_involved(string path)
+    public async Task Submission_is_visible_to_the_country_editors_and_the_assigned_reviewer_only(string path)
     {
         var completed = await CompletedAsync();
         var url = $"/submissions/{completed.Id}{path.Replace("{snapshot}", completed.ApprovedSnapshotId.ToString())}";
         Assert.Equal(HttpStatusCode.OK, (await Alice.Http.GetAsync(url)).StatusCode);
 
-        foreach (var user in new[] { George, Elena, Maria, John })
+        Assert.Equal(HttpStatusCode.OK, (await Elena.Http.GetAsync(url)).StatusCode);
+
+        foreach (var user in new[] { George, Maria, John })
         {
             await user.Http.GetAsync(url).ShouldFailAsync(HttpStatusCode.NotFound, "not_found");
         }

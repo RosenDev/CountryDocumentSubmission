@@ -67,7 +67,7 @@ public sealed class HostingTests(ApiFixture fixture) : IntegrationTest(fixture)
         var operations = document.RootElement.GetProperty("paths").EnumerateObject()
             .SelectMany(path => path.Value.EnumerateObject())
             .ToList();
-        Assert.Equal(16, operations.Count);
+        Assert.Equal(17, operations.Count);
         Assert.All(operations, operation =>
             Assert.False(string.IsNullOrWhiteSpace(operation.Value.GetProperty("summary").GetString())));
         Assert.All(operations, operation => Assert.Contains(

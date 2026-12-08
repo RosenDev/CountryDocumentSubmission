@@ -14,11 +14,7 @@ internal sealed class SubmissionAccess(
 {
     public async Task EnsureCanChangeAsync(Submission submission, SubmissionOperation operation)
     {
-        var resource = new SubmissionResource(
-            submission.Id,
-            submission.CountryId,
-            submission.EditorId,
-            submission.AssignedReviewerId);
+        var resource = new SubmissionResource(submission.Id, submission.CountryId, submission.AssignedReviewerId);
 
         if (!await IsAllowedAsync(resource, operation))
         {

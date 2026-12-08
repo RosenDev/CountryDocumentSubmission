@@ -21,6 +21,7 @@ internal sealed class GetSubmissionQueryHandler(
         WorkflowAction.UploadDocument,
         WorkflowAction.AssignReviewer,
         WorkflowAction.SubmitForReview,
+        WorkflowAction.WithdrawFromReview,
         WorkflowAction.CompleteDistribution
     ];
 
@@ -37,10 +38,12 @@ internal sealed class GetSubmissionQueryHandler(
         var model = await submissions.FindDetailsAsync(query.SubmissionId, cancellationToken)
             ?? throw new ResourceNotFoundException(nameof(Submission));
 
-        var isOwner = model.Submission.EditorId == currentUser.Id;
-        var actions = (isOwner ? EditorActions : ReviewerActions).Where(action => IsAvailable(model, action)).ToList();
+        var isReviewer = model.Submission.AssignedReviewerId == currentUser.Id;
+        var actions = (isReviewer ? ReviewerActions : EditorActions)
+            .Where(action => IsAvailable(model, action))
+            .ToList();
 
-        return model.ToDetailsDto(isOwner ? model.DraftDocument : null, actions);
+        return model.ToDetailsDto(isReviewer ? null : model.DraftDocument, actions);
     }
 
     private static bool IsAvailable(SubmissionReadModel model, WorkflowAction action) =>

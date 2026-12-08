@@ -14,8 +14,8 @@ internal sealed class SubmissionConfiguration : IEntityTypeConfiguration<Submiss
             table.HasEnumCheck<Submission, SubmissionStatus>("Status");
 
             table.HasCheckConstraint(
-                "CK_Submissions_ReviewerIsNotEditor",
-                "\"AssignedReviewerId\" <> \"EditorId\"");
+                "CK_Submissions_ReviewerIsNotContributor",
+                "\"AssignedReviewerId\" <> ALL (\"ContributorIds\")");
 
             table.HasCheckConstraint(
                 "CK_Submissions_ApprovedSnapshot",
@@ -29,6 +29,7 @@ internal sealed class SubmissionConfiguration : IEntityTypeConfiguration<Submiss
         builder.Property(s => s.Id).ValueGeneratedNever();
         builder.Property(s => s.Status).HasConversion<string>().HasMaxLength(30);
         builder.Property(s => s.ConcurrencyToken).IsConcurrencyToken();
+        builder.PrimitiveCollection(s => s.ContributorIds).HasField("_contributorIds").HasColumnType("uuid[]");
 
         builder.HasOne<Country>().WithMany().HasForeignKey(s => s.CountryId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<User>().WithMany().HasForeignKey(s => s.EditorId).OnDelete(DeleteBehavior.Restrict);
@@ -71,7 +72,6 @@ internal sealed class SubmissionConfiguration : IEntityTypeConfiguration<Submiss
             .HasPrincipalKey(s => new { s.SubmissionId, s.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(s => new { s.EditorId, s.Status });
         builder.HasIndex(s => new { s.AssignedReviewerId, s.Status });
         builder.HasIndex(s => new { s.CountryId, s.Status });
     }

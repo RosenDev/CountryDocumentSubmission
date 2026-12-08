@@ -30,7 +30,7 @@ public sealed class SubmissionsController(IMediator mediator) : ControllerBase
     }
 
     [HttpGet]
-    [EndpointSummary("List the submissions you own as Editor or are assigned to as Reviewer, newest first.")]
+    [EndpointSummary("List the submissions of the countries where you are an Editor and those assigned to you as Reviewer, newest first.")]
     [ProducesResponseType<PagedResult<SubmissionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PagedResult<SubmissionDto>>> List(
@@ -101,6 +101,17 @@ public sealed class SubmissionsController(IMediator mediator) : ControllerBase
         ReturnSubmissionRequest request,
         CancellationToken cancellationToken) =>
         await mediator.Send(request.ToCommand(id), cancellationToken);
+
+    [HttpPost("{id:guid}/withdraw")]
+    [EndpointSummary("Withdraw a submission from review, for example when the Reviewer is unavailable. Editors only.")]
+    [ProducesResponseType<SubmissionDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<SubmissionDto>> Withdraw(
+        Guid id,
+        CancellationToken cancellationToken) =>
+        await mediator.Send(new WithdrawSubmissionCommand(id), cancellationToken);
 
     [HttpPost("{id:guid}/distribution")]
     [EndpointSummary("Select the recipient and complete the distribution step. Approved submissions only.")]

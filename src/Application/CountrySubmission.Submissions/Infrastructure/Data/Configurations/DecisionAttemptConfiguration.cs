@@ -20,13 +20,14 @@ internal sealed class DecisionAttemptConfiguration : IEntityTypeConfiguration<De
                     WHEN 'Pending' THEN "DecidedBy" IS NULL AND "DecidedAt" IS NULL AND "ReturnReason" IS NULL
                     WHEN 'Approved' THEN "DecidedBy" IS NOT NULL AND "DecidedAt" IS NOT NULL AND "ReturnReason" IS NULL
                     WHEN 'Returned' THEN "DecidedBy" IS NOT NULL AND "DecidedAt" IS NOT NULL AND "ReturnReason" IS NOT NULL
+                    WHEN 'Withdrawn' THEN "DecidedBy" IS NOT NULL AND "DecidedAt" IS NOT NULL AND "ReturnReason" IS NULL
                     ELSE FALSE
                 END
                 """);
 
             table.HasCheckConstraint(
                 "CK_DecisionAttempts_DecidedByAssignedReviewer",
-                "\"DecidedBy\" = \"AssignedReviewerId\"");
+                "(\"DecidedBy\" = \"AssignedReviewerId\") = (\"Outcome\" <> 'Withdrawn')");
         });
 
         builder.Property(a => a.Id).ValueGeneratedNever();

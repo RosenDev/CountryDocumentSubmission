@@ -67,6 +67,13 @@ public sealed class ApiFixture : IAsyncLifetime
         return userId;
     }
 
+    internal async Task<Guid> CreateCountryAsync(string code)
+    {
+        var countryId = Guid.NewGuid();
+        await ExecuteSqlAsync($"""INSERT INTO "Countries" VALUES ('{countryId}', '{code}', 'Test country {code}')""");
+        return countryId;
+    }
+
     internal Task RevokeRoleAsync(Guid userId, Guid countryId, CountryRole role) => ExecuteSqlAsync(
         $"""
         DELETE FROM "UserCountryRoles"

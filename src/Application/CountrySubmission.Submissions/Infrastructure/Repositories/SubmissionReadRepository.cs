@@ -12,7 +12,7 @@ internal sealed class SubmissionReadRepository(SubmissionDbContext dbContext) : 
     public Task<SubmissionResource?> FindResourceAsync(Guid submissionId, CancellationToken cancellationToken) =>
         dbContext.Submissions
             .Where(s => s.Id == submissionId)
-            .Select(s => new SubmissionResource(s.Id, s.CountryId, s.EditorId, s.AssignedReviewerId))
+            .Select(s => new SubmissionResource(s.Id, s.CountryId, s.AssignedReviewerId))
             .SingleOrDefaultAsync(cancellationToken);
 
     public async Task<PagedResult<SubmissionDto>> ListAccessibleAsync(
@@ -24,7 +24,7 @@ internal sealed class SubmissionReadRepository(SubmissionDbContext dbContext) : 
     {
         var roles = dbContext.UserCountryRoles.Where(r => r.UserId == userId);
         var query = dbContext.Submissions.AsNoTracking().Where(s =>
-            (s.EditorId == userId
+            (s.AssignedReviewerId != userId
                 && roles.Any(r => r.CountryId == s.CountryId && r.Role == CountryRole.Editor))
             || (s.AssignedReviewerId == userId
                 && roles.Any(r => r.CountryId == s.CountryId && r.Role == CountryRole.Reviewer)));
