@@ -20,3 +20,4 @@ Requirements from the assignment with the related code, endpoints and tests.
 | Audit trail retrievable through the API | `AuditEntry.cs`, `GetAuditHistoryQueryHandler.cs` | `GET .../audit` | `EndToEndWorkflowTests`, `ListAndAuditTests`, `TransactionTests` |
 | Simplified authentication, enforced authorization | `InfrastructureRegistrationExtensions.cs`, `DevelopmentAuthenticationHandler.cs`, `SubmissionAuthorizationHandler.cs` | All | `AuthorizationTests.Every_endpoint_except_health_requires_authentication`, `Header_authentication_cannot_start_outside_development` |
 | Automated tests for important behavior | `tests/` | | `dotnet test` |
+| Bonus: AI-assisted preparation sketch | `docs/ai-assisted-preparation.md` | | |

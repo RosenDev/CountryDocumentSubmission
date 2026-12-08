@@ -27,6 +27,7 @@ Each submission for review creates an immutable document snapshot. All workflow 
   - [Testing with curl](#testing-with-curl)
 - [Trade-offs](#trade-offs)
 - [Limitations](#limitations)
+- [Bonus: AI-assisted document preparation](#bonus-ai-assisted-document-preparation)
 
 ## Architecture overview
 
@@ -307,3 +308,7 @@ curl -s $API/submissions/$ID/audit -H "$ALICE"; echo
 - No malware scanning of uploaded files
 - Documents are loaded in memory during upload and download
 - No notification when two Editors replace the same draft one after the other; the last upload is used and both are audited
+
+## Bonus: AI-assisted document preparation
+
+A concept for a tool that helps Editors prepare decision documents from existing PDF and DOCX files is described in [docs/ai-assisted-preparation.md](docs/ai-assisted-preparation.md).
