@@ -2,10 +2,11 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
-using CountrySubmission.Infrastructure.Persistence;
 using CountrySubmission.IntegrationTests.Infrastructure;
+using CountrySubmission.Submissions.Infrastructure.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace CountrySubmission.IntegrationTests;
 
@@ -17,10 +18,21 @@ public sealed class HostingTests(ApiFixture fixture) : IntegrationTest(fixture)
         Assert.Equal("Healthy", await Fixture.Factory.CreateClient().GetStringAsync("/health"));
 
         await using var broken = Fixture.Factory.WithWebHostBuilder(builder => builder
-            .UseSetting("ConnectionStrings:Database", "Host=127.0.0.1;Port=1;Timeout=1")
+            .UseSetting("Database:ConnectionString", "Host=127.0.0.1;Port=1;Timeout=1")
             .UseSetting("Database:ApplyMigrationsOnStartup", "false")
             .UseSetting("Database:SeedDemoData", "false"));
         Assert.Equal(HttpStatusCode.ServiceUnavailable, (await broken.CreateClient().GetAsync("/health")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Missing_connection_string_is_reported_at_startup()
+    {
+        await using var misconfigured = Fixture.Factory.WithWebHostBuilder(builder => builder
+            .UseSetting("Database:ConnectionString", ""));
+
+        var exception = Assert.Throws<OptionsValidationException>(() => misconfigured.Server);
+
+        Assert.Contains("ConnectionString", exception.Message);
     }
 
     [Fact]

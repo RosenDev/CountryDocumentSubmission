@@ -1,6 +1,7 @@
-using CountrySubmission.Domain.Entities;
-using CountrySubmission.Domain.Enums;
-using CountrySubmission.Domain.Exceptions;
+using CountrySubmission.Common.Infrastructure.Exceptions;
+using CountrySubmission.Submissions.Contracts.Models;
+using CountrySubmission.Submissions.Domain;
+using CountrySubmission.Submissions.Domain.Exceptions;
 using static CountrySubmission.UnitTests.SubmissionBuilder;
 
 namespace CountrySubmission.UnitTests;
@@ -55,7 +56,7 @@ public sealed class SubmissionTests
         var submission = Draft();
         submission.AssignReviewer(Editor, Reviewer, ReviewerRole, Now);
 
-        AssertRule(DomainErrorCodes.DocumentRequired, () => submission.SubmitForReview(Editor, ReviewerRole, Now));
+        AssertRule(SubmissionErrorCodes.DocumentRequired, () => submission.SubmitForReview(Editor, ReviewerRole, Now));
         Assert.Equal(SubmissionStatus.Draft, submission.Status);
         Assert.Empty(submission.Snapshots);
     }
@@ -66,7 +67,7 @@ public sealed class SubmissionTests
         var submission = Draft();
         submission.UploadDocument(Editor, File(), Now);
 
-        AssertRule(DomainErrorCodes.ReviewerRequired, () => submission.SubmitForReview(Editor, null, Now));
+        AssertRule(SubmissionErrorCodes.ReviewerRequired, () => submission.SubmitForReview(Editor, null, Now));
         Assert.Equal(SubmissionStatus.Draft, submission.Status);
     }
 
@@ -153,9 +154,9 @@ public sealed class SubmissionTests
         var outdated = submission.CurrentDecisionAttemptId!.Value;
         submission.SubmitForReview(Editor, ReviewerRole, Now);
 
-        AssertRule(DomainErrorCodes.DecisionAttemptMismatch, () => submission.Approve(Reviewer, outdated, Now));
+        AssertRule(SubmissionErrorCodes.DecisionAttemptMismatch, () => submission.Approve(Reviewer, outdated, Now));
         AssertRule(
-            DomainErrorCodes.DecisionAttemptMismatch,
+            SubmissionErrorCodes.DecisionAttemptMismatch,
             () => submission.ReturnForRevision(Reviewer, outdated, "Reason", Now));
         Assert.Equal(SubmissionStatus.PendingReview, submission.Status);
         Assert.Null(submission.ApprovedSnapshotId);
@@ -170,10 +171,10 @@ public sealed class SubmissionTests
     {
         var submission = InStatus(SubmissionStatus.PendingReview);
 
-        var exception = Assert.Throws<DomainValidationException>(() =>
+        var exception = Assert.Throws<InvalidInputException>(() =>
             submission.ReturnForRevision(Reviewer, submission.CurrentDecisionAttemptId!.Value, reason!, Now));
 
-        Assert.Equal(DomainErrorCodes.ReturnReasonInvalid, exception.Code);
+        Assert.Equal(SubmissionErrorCodes.ReturnReasonInvalid, exception.Code);
         Assert.Equal(SubmissionStatus.PendingReview, submission.Status);
         Assert.Equal(DecisionOutcome.Pending, submission.DecisionAttempts.Single().Outcome);
     }
@@ -182,7 +183,7 @@ public sealed class SubmissionTests
     public void Return_reason_is_limited_to_2000_characters_and_trimmed()
     {
         var tooLong = InStatus(SubmissionStatus.PendingReview);
-        Assert.Throws<DomainValidationException>(() =>
+        Assert.Throws<InvalidInputException>(() =>
             tooLong.ReturnForRevision(Reviewer, tooLong.CurrentDecisionAttemptId!.Value, new string('x', 2001), Now));
 
         var longest = InStatus(SubmissionStatus.PendingReview);
@@ -212,8 +213,8 @@ public sealed class SubmissionTests
         var submission = InStatus(SubmissionStatus.Approved);
         var foreign = new Recipient(Guid.NewGuid(), OtherCountryId, "Elsewhere");
 
-        AssertRule(DomainErrorCodes.RecipientNotEligible, () => submission.CompleteDistribution(Editor, null, Now));
-        AssertRule(DomainErrorCodes.RecipientNotEligible, () => submission.CompleteDistribution(Editor, foreign, Now));
+        AssertRule(SubmissionErrorCodes.RecipientNotEligible, () => submission.CompleteDistribution(Editor, null, Now));
+        AssertRule(SubmissionErrorCodes.RecipientNotEligible, () => submission.CompleteDistribution(Editor, foreign, Now));
         Assert.Equal(SubmissionStatus.Approved, submission.Status);
         Assert.Null(submission.Distribution);
     }
@@ -224,7 +225,7 @@ public sealed class SubmissionTests
         var submission = Draft();
 
         void Assign(Guid reviewerId, UserCountryRole? role) => AssertRule(
-            DomainErrorCodes.ReviewerNotEligible,
+            SubmissionErrorCodes.ReviewerNotEligible,
             () => submission.AssignReviewer(Editor, reviewerId, role, Now));
 
         Assign(Reviewer, null);
@@ -240,7 +241,7 @@ public sealed class SubmissionTests
     {
         var submission = ReadyToSubmit();
 
-        AssertRule(DomainErrorCodes.ReviewerNotEligible, () => submission.SubmitForReview(Editor, null, Now));
+        AssertRule(SubmissionErrorCodes.ReviewerNotEligible, () => submission.SubmitForReview(Editor, null, Now));
         Assert.Equal(SubmissionStatus.Draft, submission.Status);
     }
 
@@ -277,10 +278,10 @@ public sealed class SubmissionTests
         var approved = InStatus(SubmissionStatus.Approved);
         var stranger = Guid.NewGuid();
 
-        Assert.Throws<ActorNotPermittedException>(() => draft.UploadDocument(stranger, File(), Now));
-        Assert.Throws<ActorNotPermittedException>(() => draft.AssignReviewer(stranger, Reviewer, ReviewerRole, Now));
-        Assert.Throws<ActorNotPermittedException>(() => draft.SubmitForReview(Reviewer, ReviewerRole, Now));
-        Assert.Throws<ActorNotPermittedException>(() => approved.CompleteDistribution(Reviewer, LocalRecipient, Now));
+        Assert.Throws<AccessDeniedException>(() => draft.UploadDocument(stranger, File(), Now));
+        Assert.Throws<AccessDeniedException>(() => draft.AssignReviewer(stranger, Reviewer, ReviewerRole, Now));
+        Assert.Throws<AccessDeniedException>(() => draft.SubmitForReview(Reviewer, ReviewerRole, Now));
+        Assert.Throws<AccessDeniedException>(() => approved.CompleteDistribution(Reviewer, LocalRecipient, Now));
     }
 
     [Fact]
@@ -291,8 +292,8 @@ public sealed class SubmissionTests
 
         foreach (var actor in new[] { Editor, OtherReviewer })
         {
-            Assert.Throws<ActorNotPermittedException>(() => submission.Approve(actor, attemptId, Now));
-            Assert.Throws<ActorNotPermittedException>(() => submission.ReturnForRevision(actor, attemptId, "No", Now));
+            Assert.Throws<AccessDeniedException>(() => submission.Approve(actor, attemptId, Now));
+            Assert.Throws<AccessDeniedException>(() => submission.ReturnForRevision(actor, attemptId, "No", Now));
         }
 
         Assert.Equal(SubmissionStatus.PendingReview, submission.Status);

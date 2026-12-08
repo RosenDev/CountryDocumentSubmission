@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <!-- XML comments feed the generated OpenAPI document; undocumented members are fine. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Application\CountrySubmission.Submissions.Contracts\CountrySubmission.Submissions.Contracts.csproj" />
+    <ProjectReference Include="..\..\Application\CountrySubmission.Submissions\CountrySubmission.Submissions.csproj" />
+    <ProjectReference Include="..\..\Common\CountrySubmission.Common.Configuration\CountrySubmission.Common.Configuration.csproj" />
+    <ProjectReference Include="..\..\Common\CountrySubmission.Common.Infrastructure\CountrySubmission.Common.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Referenced here as well, because its generator reads the XML comments of the project that calls AddOpenApi. -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+
+</Project>

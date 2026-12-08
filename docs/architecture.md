@@ -8,30 +8,45 @@ This document explains how the service works and why it is built this way. The [
 flowchart LR
     Client -->|"HTTP, X-User-Id (development)"| Api
     subgraph Process["One ASP.NET Core process"]
-        Api["API<br/>controllers, authentication,<br/>authorization, error mapping"]
-        App["Application<br/>command and query handlers"]
-        Dom["Domain<br/>Submission, state machine,<br/>document rules"]
-        Inf["Infrastructure<br/>EF Core, repositories"]
-        Api --> App --> Dom
-        App -.->|interfaces| Inf
+        Api["Api<br/>controllers"]
+        Contracts["Submissions.Contracts<br/>commands, queries, models"]
+        Handlers["Submissions (internal)<br/>handlers"]
+        Domain["Submissions (internal)<br/>domain, workflow table"]
+        Data["Submissions (internal)<br/>repositories, EF Core"]
+        Api -->|"IMediator.Send"| Contracts
+        Contracts -.->|handled by| Handlers
+        Handlers --> Domain
+        Handlers --> Data
     end
-    Inf --> Db[("PostgreSQL<br/>state, documents, audit")]
+    Data --> Db[("PostgreSQL<br/>state, documents, audit")]
 ```
 
-**Why one application.** The workflow is small, and its main promise is consistency: state, snapshot and audit entry must change together. One process and one database give that with an ordinary transaction. Microservices or a message broker would replace it with distributed coordination and solve no problem this service has.
+**Why one deployable.** The workflow is small, and its main promise is consistency: state, snapshot and audit entry must change together. One process and one database give that with an ordinary transaction. Microservices or a message broker would replace it with distributed coordination and solve no problem this service has.
 
 ### Project dependencies
 
 ```mermaid
-flowchart LR
-    Api --> Application
-    Api -->|composition only| Infrastructure
-    Infrastructure --> Application
-    Infrastructure --> Domain
-    Application --> Domain
+flowchart TB
+    Api --> Contracts["Submissions.Contracts"]
+    Api -->|registration only| Submissions
+    Api --> CommonInfra["Common.Infrastructure"]
+    Api --> CommonConfig["Common.Configuration"]
+    Submissions --> Contracts
+    Submissions --> CommonInfra
+    Submissions --> CommonConfig
 ```
 
-Domain references nothing but the .NET base library. Application defines the interfaces it needs, such as `ISubmissionRepository` and `IResourceAuthorizer`. Infrastructure and API implement them, so neither EF Core nor ASP.NET types reach the business code.
+**Vertical slices.** A feature is a command or query in `Contracts` and one handler in `Integrations`. The handler holds the whole use case: load, authorize, call the domain, save. Logic moves to `Services` only when several handlers need it. Today that is the workflow table and the authorization check.
+
+**Why one internal project instead of one per layer.** Separate Domain, Application and Infrastructure projects suit a large code base. Here they meant many projects with little code in each, and one feature spread over all of them. The boundary that matters is the one towards callers, and `internal` enforces it: `SubmissionsExtensions`, which registers the services, is the only public type. The price is that the compiler no longer stops an entity from using EF Core; reviews have to.
+
+**Shared code.** `Common.Infrastructure` knows nothing about submissions. It maps its own exception types to HTTP, and finds users through `IUserDirectory`, which the application implements.
+
+`ArchitectureTests` fails when the application exposes another type, when the API project contains anything but controllers, or when a shared project references the application.
+
+**Adding a second application** means another pair of projects and one line in `Program.cs`. Countries, users and recipients would be the first candidate, with `ICountryRepository` as the boundary. Splitting them now would replace foreign keys with synchronisation and gain nothing yet.
+
+**Models and mapping.** Requests and responses live in `Contracts/Models`. Extension methods map requests to commands and entities to DTOs by hand. Drafts and snapshots are projected in SQL instead, so that listing them never loads a document.
 
 ## 2. Domain model
 
@@ -110,6 +125,8 @@ stateDiagram-v2
 
 `SubmissionStateMachine` is a table of these nine transitions. Anything missing from the table is rejected, so a new status or action is closed until someone adds it.
 
+`Submission` consults the table on every change, so no caller can skip the check. The details endpoint uses the same table to list the available actions, which is why it is a small shared class in `Services`.
+
 **Why not a generic workflow engine.** The assignment fixes the steps and their order. Configurable steps would need definition tables, a rule language and migration of running workflows, all to support something that must not happen.
 
 ## 4. Submitting for review
@@ -118,12 +135,12 @@ stateDiagram-v2
 sequenceDiagram
     actor Alice
     participant API
-    participant Handler as SubmitForReviewHandler
+    participant Handler as SubmitForReviewCommandHandler
     participant Auth as Authorization
     participant Sub as Submission
     participant DB as PostgreSQL
     Alice->>API: POST /submissions/{id}/submit
-    API->>Handler: command
+    API->>Handler: SubmitForReviewCommand, sent through MediatR
     Handler->>DB: load submission with draft (one statement)
     Handler->>Auth: may Alice submit this one?
     Auth->>DB: is Alice an Editor in this country now?
@@ -273,19 +290,22 @@ That order matters. An unused object is harmless, while a row pointing at a miss
 
 | Pattern | Where | Problem it solves | Alternative and trade-off |
 |---|---|---|---|
-| Clean Architecture | Project references | Business rules can be tested without a web server or database | A single project is less ceremony, but nothing would enforce the boundaries |
+| Vertical slices | `Contracts` and `Integrations` | A feature is changed in one place | One project per layer; more ceremony than this size needs |
+| Public contracts, internal implementation | `Submissions.Contracts`, `Submissions` | Callers depend on messages, not on code | Public handlers and entities; nothing would stop shortcuts |
 | Aggregate root | `Submission` | One guarded entrance to all workflow changes | Services over plain entities; rules would spread |
 | State machine | `SubmissionStateMachine` | Allowed transitions are readable in one place | The State pattern or a library; more code for nine transitions |
-| Repository | `SubmissionRepository` | Names what each command loads | `DbContext` in handlers; would put EF Core in Application |
+| Repository | `SubmissionRepository` | Names what each command loads | `DbContext` in handlers; loading rules would be repeated |
 | Unit of work | `SubmissionDbContext` as `IUnitOfWork` | One commit per command | A separate wrapper class would add nothing |
-| CQRS, in code only | `Features/*/Commands`, `Features/*/Queries` | Commands load aggregates, queries project to DTOs | Separate read databases bring replication delay without a scaling need |
+| CQRS, in code only | `Contracts/Commands`, `Contracts/Queries` | Commands load aggregates, queries project to DTOs | Separate read databases bring replication delay without a scaling need |
+| Mediator | `IMediator` in the controllers, `IRequestHandler` in `Integrations` | Controllers do not depend on 16 handler classes | Injecting each handler; `SubmissionsController` alone would need ten |
+| Options | `DatabaseOptions` | Typed settings, checked at startup | Reading `IConfiguration` directly fails later, at first use |
 | Validated value object | `DocumentFile` | Holding one proves the file passed every check | Validation in the controller can be forgotten |
 
-Handlers are plain classes resolved by dependency injection. A mediator library would add indirection without removing any code.
+MediatR is pinned to 12.5.0, the last release under Apache 2.0; later versions changed the license. Only its request and handler interfaces are used, so replacing it would be a small, mechanical change.
 
 ## 11. Towards production
 
-- **Identity:** JWT bearer tokens from an identity provider. Only `AuthenticationSetup` changes.
+- **Identity:** JWT bearer tokens from an identity provider. Only `InfrastructureExtensions.AddAuthentication` changes.
 - **Uploads:** malware scanning before a draft can be submitted; object storage at volume.
 - **Database:** a least-privilege role for the application, migrations as a deployment step, encryption at rest, tested backups.
 - **Operations:** OpenTelemetry traces and metrics, alerts on integrity failures and on the rate of `409`, rate limiting at the gateway.

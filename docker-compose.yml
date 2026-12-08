@@ -24,7 +24,7 @@ services:
       # Development enables header authentication, migrations on start, demo data and Swagger UI.
       ASPNETCORE_ENVIRONMENT: Development
       # The runtime image has no Kerberos library, so GSS encryption is not even attempted.
-      ConnectionStrings__Database: Host=postgres;Database=country_submissions;Username=postgres;Password=${POSTGRES_PASSWORD:-local-development-only};GSS Encryption Mode=Disable
+      Database__ConnectionString: Host=postgres;Database=country_submissions;Username=postgres;Password=${POSTGRES_PASSWORD:-local-development-only};GSS Encryption Mode=Disable
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:

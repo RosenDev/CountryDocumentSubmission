@@ -1,5 +1,5 @@
-using CountrySubmission.Infrastructure.Persistence;
 using CountrySubmission.IntegrationTests.Infrastructure;
+using CountrySubmission.Submissions.Infrastructure.Data;
 
 namespace CountrySubmission.IntegrationTests;
 

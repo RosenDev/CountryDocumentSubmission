@@ -26,7 +26,7 @@ To run the API outside Docker you also need the .NET SDK, version 10 or later, a
 
 ```bash
 docker compose up -d postgres
-dotnet run --project src/CountrySubmission.Api
+dotnet run --project src/Api/CountrySubmission.Api
 ```
 
 `docker compose down -v` removes everything, including the data.
@@ -175,7 +175,8 @@ The assignment leaves these points open. This is how I filled the gaps.
 
 | Decision | Why | What it costs |
 |---|---|---|
-| One application, one database | A small workflow that needs strong consistency | Scales as a unit |
+| One deployable, one database | A small workflow that needs strong consistency | Scales as a unit |
+| Vertical slices with a public contracts project | A feature is read in one place; the compiler stops callers from bypassing the contracts | Inside the application, folders separate domain and data access, not projects |
 | `Submission` is the aggregate root with a fixed transition table | All rules are in one place; anything not in the table is rejected | A new step needs a code change, which is right for a fixed process |
 | Snapshot and decision attempt are separate records | One is *what* was submitted, the other *how it was judged* | One more table |
 | Authorization checks relation **and** role, per resource | "Is a Reviewer" does not answer "is *this* submission's Reviewer, in *this* country" | A few indexed lookups per request |
@@ -183,9 +184,10 @@ The assignment leaves these points open. This is how I filled the gaps.
 | Audit entry created inside the aggregate | No action can be saved without its entry, or the other way round | None worth mentioning |
 | Documents stored in PostgreSQL (`bytea`) | Document, state and audit commit together | Larger database and backups; object storage is better at volume |
 | History protected by code **and** database triggers | Also stops a manual `UPDATE` | A database owner can still disable triggers |
+| MediatR between controllers and handlers | Each controller has one constructor dependency, `IMediator`, and only translates HTTP | One indirection. Pinned to 12.5.0, the last Apache 2.0 release, so it gets no new features |
 | Commands and queries separated in code, same database | Lists never load document content; commands never load history | Some mapping code |
 
-Left out on purpose: microservices, message brokers, event sourcing, a generic workflow engine, MediatR, generic repositories. None of them solves a problem this assignment has. The optional UI and the optional AI sketch are not included either; I focused on the backend.
+Left out on purpose: microservices, message brokers, event sourcing, a generic workflow engine, generic repositories. None of them solves a problem this assignment has. The optional UI and the optional AI sketch are not included either; I focused on the backend.
 
 [docs/architecture.md](docs/architecture.md) explains the design with diagrams. [docs/requirements-traceability.md](docs/requirements-traceability.md) maps each requirement to code and tests.
 
@@ -199,14 +201,39 @@ Left out on purpose: microservices, message brokers, event sourcing, a generic w
 
 ## Solution structure
 
+The code is split by feature rather than by technical layer. An application is two projects: its internal code, and the public contracts through which everything else talks to it.
+
 ```text
-src/CountrySubmission.Domain          Entities, workflow, document rules. No dependencies.
-src/CountrySubmission.Application     One handler per command or query, and the interfaces they need.
-src/CountrySubmission.Infrastructure  EF Core mappings, migrations, repositories, demo data.
-src/CountrySubmission.Api             Controllers, authentication, authorization, error mapping.
-tests/CountrySubmission.UnitTests
-tests/CountrySubmission.IntegrationTests
+src/
+  Api/
+    CountrySubmission.Api                       Controllers, Program.cs and settings
+  Application/
+    CountrySubmission.Submissions               Internal. Only its registration is public.
+      Domain                                      Entities and their rules
+      Infrastructure/Data                         DbContext, mappings, migrations, demo data
+      Infrastructure/Repositories
+      Integrations                                One handler per command or query, grouped by feature
+      Services                                    Workflow table and authorization, shared by several handlers
+    CountrySubmission.Submissions.Contracts     Public: Models, Commands, Queries
+  Common/
+    CountrySubmission.Common.Configuration      Options classes and their registration
+    CountrySubmission.Common.Infrastructure     Filters, error handling, exceptions, authentication, OpenAPI
+tests/
+  CountrySubmission.UnitTests
+  CountrySubmission.IntegrationTests
 ```
+
+Controllers send commands and queries through MediatR and cannot reference a handler, entity or repository, because all of them are `internal`. A second application would be another pair of projects and one line in `Program.cs`.
+
+### Settings
+
+The `Database` section of `appsettings.json` is bound to `DatabaseOptions` and validated at startup. Environment variables override it, for example `Database__ConnectionString`.
+
+| Setting | Default | Development |
+|---|---|---|
+| `ConnectionString` | none, required | local PostgreSQL |
+| `ApplyMigrationsOnStartup` | `false` | `true` |
+| `SeedDemoData` | `false` | `true` |
 
 ### Migrations
 
@@ -214,7 +241,9 @@ Development applies them at startup. To create or apply them by hand:
 
 ```bash
 dotnet tool restore
-dotnet ef migrations add <Name> --project src/CountrySubmission.Infrastructure --output-dir Migrations
-dotnet ef database update --project src/CountrySubmission.Infrastructure \
+dotnet ef migrations add <Name> --project src/Application/CountrySubmission.Submissions --output-dir Infrastructure/Data/Migrations
+dotnet ef database update --project src/Application/CountrySubmission.Submissions \
   --connection "Host=localhost;Port=5433;Database=country_submissions;Username=postgres;Password=local-development-only"
 ```
+
+EF Core generates migrations as `public`. Make new ones `internal`, like the rest of the project; a test checks it.

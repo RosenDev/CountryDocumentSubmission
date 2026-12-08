@@ -1,7 +1,7 @@
-using CountrySubmission.Api.Authentication;
-using CountrySubmission.Domain.Enums;
+using CountrySubmission.Common.Infrastructure;
 using CountrySubmission.IntegrationTests.Infrastructure;
-using CountrySubmission.Infrastructure.Persistence;
+using CountrySubmission.Submissions.Domain;
+using CountrySubmission.Submissions.Infrastructure.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,8 +28,8 @@ public sealed class ApiFixture : IAsyncLifetime
         await _container.StartAsync();
 
         Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
-            .UseEnvironment(AuthenticationSetup.IntegrationTestEnvironment)
-            .UseSetting("ConnectionStrings:Database", _container.GetConnectionString())
+            .UseEnvironment(InfrastructureExtensions.IntegrationTestEnvironment)
+            .UseSetting("Database:ConnectionString", _container.GetConnectionString())
             .UseSetting("Database:ApplyMigrationsOnStartup", "true")
             .UseSetting("Database:SeedDemoData", "true")
             .ConfigureLogging(logging => logging.ClearProviders()));
@@ -46,7 +46,7 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public ApiClient ClientFor(Guid userId) => new(Factory.CreateClient(), userId);
 
-    public async Task<T> QueryDbAsync<T>(Func<SubmissionDbContext, Task<T>> query)
+    internal async Task<T> QueryDbAsync<T>(Func<SubmissionDbContext, Task<T>> query)
     {
         await using var scope = Factory.Services.CreateAsyncScope();
         return await query(scope.ServiceProvider.GetRequiredService<SubmissionDbContext>());
@@ -62,7 +62,7 @@ public sealed class ApiFixture : IAsyncLifetime
     }
 
     /// <summary>A user no other test knows about.</summary>
-    public async Task<Guid> CreateUserAsync(params (Guid CountryId, CountryRole Role)[] roles)
+    internal async Task<Guid> CreateUserAsync(params (Guid CountryId, CountryRole Role)[] roles)
     {
         var userId = Guid.NewGuid();
         await ExecuteSqlAsync($"""INSERT INTO "Users" ("Id", "DisplayName") VALUES ('{userId}', 'Test user')""");
@@ -74,7 +74,7 @@ public sealed class ApiFixture : IAsyncLifetime
         return userId;
     }
 
-    public Task RevokeRoleAsync(Guid userId, Guid countryId, CountryRole role) => ExecuteSqlAsync(
+    internal Task RevokeRoleAsync(Guid userId, Guid countryId, CountryRole role) => ExecuteSqlAsync(
         $"""
         DELETE FROM "UserCountryRoles"
         WHERE "UserId" = '{userId}' AND "CountryId" = '{countryId}' AND "Role" = '{role}'

@@ -1,7 +1,7 @@
 using System.Text;
-using CountrySubmission.Domain.Entities;
-using CountrySubmission.Domain.Exceptions;
-using CountrySubmission.Domain.ValueObjects;
+using CountrySubmission.Common.Infrastructure.Exceptions;
+using CountrySubmission.Submissions.Domain;
+using CountrySubmission.Submissions.Domain.Exceptions;
 using static CountrySubmission.UnitTests.SubmissionBuilder;
 
 namespace CountrySubmission.UnitTests;
@@ -86,7 +86,7 @@ public sealed class DocumentTests
     {
         var exception = Record.Exception(() => DocumentFile.Create(name, type, content));
 
-        Assert.True(exception is UnsupportedDocumentFormatException, $"Expected rejection of: {reason}");
+        Assert.True(exception is UnsupportedContentException, $"Expected rejection of: {reason}");
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class DocumentTests
     {
         string[] names = ["[Content_Types].xml", "word/document.xml", .. Enumerable.Range(0, 5_000).Select(i => $"x/{i}")];
 
-        Assert.Throws<UnsupportedDocumentFormatException>(() =>
+        Assert.Throws<UnsupportedContentException>(() =>
             DocumentFile.Create("a.docx", TestDocuments.DocxType, TestDocuments.Zip(names)));
     }
 
@@ -104,16 +104,16 @@ public sealed class DocumentTests
         const int limit = 10 * 1024 * 1024;
 
         Assert.Equal(limit, DocumentFile.Create("a.pdf", null, TestDocuments.PdfOfSize(limit)).Size);
-        Assert.Throws<DocumentTooLargeException>(() =>
+        Assert.Throws<PayloadTooLargeException>(() =>
             DocumentFile.Create("a.pdf", null, TestDocuments.PdfOfSize(limit + 1)));
     }
 
     [Fact]
     public void Empty_file_is_rejected()
     {
-        var exception = Assert.Throws<DomainValidationException>(() => DocumentFile.Create("a.pdf", null, []));
+        var exception = Assert.Throws<InvalidInputException>(() => DocumentFile.Create("a.pdf", null, []));
 
-        Assert.Equal(DomainErrorCodes.DocumentEmpty, exception.Code);
+        Assert.Equal(SubmissionErrorCodes.DocumentEmpty, exception.Code);
     }
 
     [Theory]
@@ -133,9 +133,9 @@ public sealed class DocumentTests
     [InlineData("folder/")]
     public void Missing_file_name_is_rejected(string? name)
     {
-        var exception = Assert.Throws<DomainValidationException>(() => DocumentFile.Create(name, null, TestDocuments.Pdf()));
+        var exception = Assert.Throws<InvalidInputException>(() => DocumentFile.Create(name, null, TestDocuments.Pdf()));
 
-        Assert.Equal(DomainErrorCodes.FileNameInvalid, exception.Code);
+        Assert.Equal(SubmissionErrorCodes.FileNameInvalid, exception.Code);
     }
 
     [Fact]
@@ -144,6 +144,6 @@ public sealed class DocumentTests
         var longest = new StringBuilder().Append('a', 251).Append(".pdf").ToString();
 
         Assert.Equal(longest, DocumentFile.Create(longest, null, TestDocuments.Pdf()).FileName);
-        Assert.Throws<DomainValidationException>(() => DocumentFile.Create("a" + longest, null, TestDocuments.Pdf()));
+        Assert.Throws<InvalidInputException>(() => DocumentFile.Create("a" + longest, null, TestDocuments.Pdf()));
     }
 }

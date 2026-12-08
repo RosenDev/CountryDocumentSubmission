@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CountrySubmission.UnitTests" />
+    <InternalsVisibleTo Include="CountrySubmission.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Common\CountrySubmission.Common.Configuration\CountrySubmission.Common.Configuration.csproj" />
+    <ProjectReference Include="..\..\Common\CountrySubmission.Common.Infrastructure\CountrySubmission.Common.Infrastructure.csproj" />
+    <ProjectReference Include="..\CountrySubmission.Submissions.Contracts\CountrySubmission.Submissions.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+
+</Project>

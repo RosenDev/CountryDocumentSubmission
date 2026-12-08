@@ -1,7 +1,7 @@
-using CountrySubmission.Domain.Entities;
-using CountrySubmission.Domain.Enums;
-using CountrySubmission.Domain.Exceptions;
-using CountrySubmission.Domain.Workflow;
+using CountrySubmission.Submissions.Contracts.Models;
+using CountrySubmission.Submissions.Domain;
+using CountrySubmission.Submissions.Domain.Exceptions;
+using CountrySubmission.Submissions.Services;
 using static CountrySubmission.UnitTests.SubmissionBuilder;
 
 namespace CountrySubmission.UnitTests;
@@ -59,7 +59,7 @@ public sealed class WorkflowTransitionTests
         {
             var exception = Assert.Throws<InvalidWorkflowTransitionException>(() => Perform(submission, action));
 
-            Assert.Equal(DomainErrorCodes.InvalidWorkflowTransition, exception.Code);
+            Assert.Equal(SubmissionErrorCodes.InvalidWorkflowTransition, exception.Code);
             Assert.Equal(status, submission.Status);
             Assert.Equal(tokenBefore, submission.ConcurrencyToken);
             Assert.Equal(auditBefore, submission.AuditEntries.Count);

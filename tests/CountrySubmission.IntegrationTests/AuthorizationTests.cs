@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using CountrySubmission.Domain.Enums;
-using CountrySubmission.Infrastructure.Persistence;
 using CountrySubmission.IntegrationTests.Infrastructure;
+using CountrySubmission.Submissions.Domain;
+using CountrySubmission.Submissions.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;

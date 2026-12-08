@@ -29,7 +29,11 @@ internal static class TestDocuments
         {
             foreach (var name in entryNames)
             {
-                using var writer = new StreamWriter(archive.CreateEntry(name).Open());
+                // A fixed time, so that building the same file twice yields the same bytes.
+                var entry = archive.CreateEntry(name);
+                entry.LastWriteTime = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+
+                using var writer = new StreamWriter(entry.Open());
                 writer.Write("<fictional/>");
             }
         }

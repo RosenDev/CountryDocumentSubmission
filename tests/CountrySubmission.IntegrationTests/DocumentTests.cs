@@ -1,7 +1,8 @@
 using System.Net;
 using System.Text;
-using CountrySubmission.Infrastructure.Persistence;
 using CountrySubmission.IntegrationTests.Infrastructure;
+using CountrySubmission.Submissions.Domain;
+using CountrySubmission.Submissions.Infrastructure.Data;
 
 namespace CountrySubmission.IntegrationTests;
 
@@ -52,7 +53,7 @@ public sealed class DocumentTests(ApiFixture fixture) : IntegrationTest(fixture)
         Assert.True(response.Headers.CacheControl!.NoStore);
         Assert.Equal(
             snapshot.ContentHash,
-            Domain.Entities.DocumentSnapshot.ComputeHash(await response.Content.ReadAsByteArrayAsync()));
+            DocumentSnapshot.ComputeHash(await response.Content.ReadAsByteArrayAsync()));
     }
 
     [Fact]

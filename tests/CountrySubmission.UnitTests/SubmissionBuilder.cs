@@ -1,6 +1,5 @@
-using CountrySubmission.Domain.Entities;
-using CountrySubmission.Domain.Enums;
-using CountrySubmission.Domain.ValueObjects;
+using CountrySubmission.Submissions.Contracts.Models;
+using CountrySubmission.Submissions.Domain;
 
 namespace CountrySubmission.UnitTests;
 

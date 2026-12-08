@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
-using CountrySubmission.Domain.Enums;
-using CountrySubmission.Infrastructure.Persistence;
 using CountrySubmission.IntegrationTests.Infrastructure;
+using CountrySubmission.Submissions.Domain;
+using CountrySubmission.Submissions.Infrastructure.Data;
 
 namespace CountrySubmission.IntegrationTests;
 
