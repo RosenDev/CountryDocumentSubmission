@@ -160,6 +160,18 @@ public sealed class DocumentTests(ApiFixture fixture) : IntegrationTest(fixture)
     }
 
     [Fact]
+    public async Task Upload_without_a_selected_file_is_rejected()
+    {
+        var url = $"/submissions/{await CreateAsync()}/document";
+
+        var problem = await Alice.Http.PutAsync(url, null).ShouldFailAsync(HttpStatusCode.BadRequest, "invalid_request");
+        Assert.Equal("One or more validation errors occurred.", problem.Title);
+
+        var withoutContentType = new ByteArrayContent(TestDocuments.Pdf());
+        await Alice.Http.PutAsync(url, withoutContentType).ShouldFailAsync(HttpStatusCode.BadRequest, "invalid_request");
+    }
+
+    [Fact]
     public async Task Client_path_in_the_file_name_is_discarded()
     {
         var id = await CreateAsync();
@@ -179,6 +191,15 @@ public sealed class DocumentTests(ApiFixture fixture) : IntegrationTest(fixture)
         request.Headers.Accept.ParseAdd(TestDocuments.PdfType);
 
         await Alice.Http.SendAsync(request).ShouldFailAsync(HttpStatusCode.NotFound, "not_found");
+
+        using var wrongMethod = new HttpRequestMessage(HttpMethod.Delete, $"/submissions/{pending.Id}");
+        wrongMethod.Headers.Accept.ParseAdd("text/html");
+        await Alice.Http.SendAsync(wrongMethod).ShouldFailAsync(HttpStatusCode.MethodNotAllowed, "method_not_allowed");
+
+        using var anonymous = new HttpRequestMessage(HttpMethod.Get, "/submissions");
+        anonymous.Headers.Accept.ParseAdd(TestDocuments.PdfType);
+        await Fixture.Factory.CreateClient().SendAsync(anonymous)
+            .ShouldFailAsync(HttpStatusCode.Unauthorized, "unauthenticated");
     }
 
     private async Task<Guid> CreateAsync() => (await Alice.CreateAsync(DemoData.Bulgaria).ReadSubmissionAsync()).Id;

@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json.Serialization;
 using CountrySubmission.Common.Infrastructure.Authentication;
 using CountrySubmission.Common.Infrastructure.Exceptions;
@@ -6,6 +7,8 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -28,6 +31,7 @@ public static class InfrastructureRegistrationExtensions
         AddErrorHandling(services);
         AddControllers(services);
         AddApiDocumentation(services);
+        services.AddSingleton<IProblemDetailsWriter, FallbackProblemDetailsWriter>();
 
         return services;
     }
@@ -116,7 +120,7 @@ public static class InfrastructureRegistrationExtensions
 
     private static void AddControllers(IServiceCollection services)
     {
-        services.AddControllers().AddJsonOptions(options =>
+        services.AddControllers(AcceptOnlyUtf8Json).AddJsonOptions(options =>
         {
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 
@@ -125,6 +129,15 @@ public static class InfrastructureRegistrationExtensions
 
         services.ConfigureHttpJsonOptions(options =>
             options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    }
+
+    private static void AcceptOnlyUtf8Json(MvcOptions options)
+    {
+        foreach (var formatter in options.InputFormatters.OfType<SystemTextJsonInputFormatter>())
+        {
+            formatter.SupportedEncodings.Clear();
+            formatter.SupportedEncodings.Add(Encoding.UTF8);
+        }
     }
 
     private static string GetDefaultErrorCode(int? status) => status switch

@@ -219,6 +219,8 @@ To change the user, send the request with that name in folder **1. Switch user**
 | 11 | Alice | History / List snapshots | Two versions, the second with `isApproved: true` |
 | 12 | Alice | History / Read audit trail | Nine actions with user, time and status change |
 
+To upload your own document, use **Upload document (select a file in Body first)** and choose the file in the **Body** tab before sending.
+
 If the Reviewer is unavailable after step 4 or 8, Alice can send **Withdraw from review**. The status returns to Draft and another Reviewer can be assigned.
 
 ### Automated testing with Postman

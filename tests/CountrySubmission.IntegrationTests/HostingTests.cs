@@ -1,11 +1,14 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using CountrySubmission.IntegrationTests.Infrastructure;
 using CountrySubmission.Submissions.Infrastructure.Data;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 namespace CountrySubmission.IntegrationTests;
@@ -33,6 +36,36 @@ public sealed class HostingTests(ApiFixture fixture) : IntegrationTest(fixture)
         var exception = Assert.Throws<OptionsValidationException>(() => misconfigured.Server);
 
         Assert.Contains("ConnectionString", exception.Message);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("application/json")]
+    [InlineData("multipart/form-data")]
+    [InlineData("multipart/form-data; boundary=b")]
+    [InlineData("application/x-www-form-urlencoded")]
+    [InlineData("text/plain")]
+    public async Task Empty_request_never_causes_a_server_error(string? contentType)
+    {
+        var submission = await ReadyToSubmitAsync();
+        var endpoints = Fixture.Factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>();
+
+        foreach (var endpoint in endpoints.Where(e => e.Metadata.GetMetadata<HttpMethodMetadata>() is not null))
+        {
+            var method = endpoint.Metadata.GetRequiredMetadata<HttpMethodMetadata>().HttpMethods[0];
+            var url = endpoint.RoutePattern.RawText!
+                .Replace("{id:guid}", submission.Id.ToString())
+                .Replace("{snapshotId:guid}", Guid.NewGuid().ToString());
+            using var request = new HttpRequestMessage(new HttpMethod(method), url) { Content = new ByteArrayContent([]) };
+            if (contentType is not null)
+            {
+                request.Content.Headers.ContentType = MediaTypeHeaderValue.Parse(contentType);
+            }
+
+            using var response = await Alice.Http.SendAsync(request);
+
+            Assert.True((int)response.StatusCode < 500, $"{method} {url} returned {(int)response.StatusCode}");
+        }
     }
 
     [Fact]

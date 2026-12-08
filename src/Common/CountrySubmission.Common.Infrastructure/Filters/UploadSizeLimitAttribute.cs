@@ -16,6 +16,12 @@ public sealed class UploadSizeLimitAttribute(long maxFileSizeInBytes) : Attribut
     {
         var httpContext = context.HttpContext;
 
+        if (!httpContext.Request.HasFormContentType)
+        {
+            await next();
+            return;
+        }
+
         if (httpContext.Request.ContentLength > _maxRequestSize)
         {
             throw new PayloadTooLargeException(maxFileSizeInBytes);

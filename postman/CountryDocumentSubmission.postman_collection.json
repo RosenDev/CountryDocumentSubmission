@@ -628,7 +628,7 @@
               ]
             },
             {
-              "name": "Upload document (choose a file)",
+              "name": "Upload document (select a file in Body first)",
               "request": {
                 "method": "PUT",
                 "header": [],
@@ -643,14 +643,14 @@
                     "document"
                   ]
                 },
-                "description": "Open Body and select a PDF or DOCX of up to 10 MB. Samples are in docs/samples.",
+                "description": "Open Body, choose a PDF or DOCX of up to 10 MB in the file field, then send. Sample files are in docs/samples. Without a file the API returns 400.",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
                     {
                       "key": "file",
                       "type": "file",
-                      "src": "docs/samples/decision-v1.pdf"
+                      "src": []
                     }
                   ]
                 }

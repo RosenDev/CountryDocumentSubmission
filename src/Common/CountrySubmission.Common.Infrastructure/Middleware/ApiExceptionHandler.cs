@@ -10,8 +10,6 @@ public sealed class ApiExceptionHandler(
     IProblemDetailsService problemDetailsService,
     ILogger<ApiExceptionHandler> logger) : IExceptionHandler
 {
-    private const string ProblemContentType = "application/problem+json";
-
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext,
         Exception exception,
@@ -22,15 +20,8 @@ public sealed class ApiExceptionHandler(
 
         httpContext.Response.StatusCode = problem.Status!.Value;
 
-        var isWritten = await problemDetailsService.TryWriteAsync(
+        return await problemDetailsService.TryWriteAsync(
             new ProblemDetailsContext { HttpContext = httpContext, ProblemDetails = problem });
-
-        if (!isWritten)
-        {
-            await httpContext.Response.WriteAsJsonAsync(problem, options: null, ProblemContentType, cancellationToken);
-        }
-
-        return true;
     }
 
     private static ProblemDetails ToProblemDetails(Exception exception) => exception switch

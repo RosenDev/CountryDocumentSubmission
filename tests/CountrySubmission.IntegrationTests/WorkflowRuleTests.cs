@@ -219,6 +219,20 @@ public sealed class WorkflowRuleTests(ApiFixture fixture) : IntegrationTest(fixt
         Assert.DoesNotContain("CountrySubmission.", await (await response).Content.ReadAsStringAsync());
     }
 
+    [Theory]
+    [InlineData("utf-16")]
+    [InlineData("utf-32")]
+    [InlineData("unknown")]
+    public async Task Json_in_another_encoding_than_utf8_is_rejected(string charset)
+    {
+        var pending = await PendingReviewAsync();
+        var content = new ByteArrayContent("{"u8.ToArray());
+        content.Headers.TryAddWithoutValidation("Content-Type", $"application/json; charset={charset}");
+
+        await Bob.Http.PostAsync($"/submissions/{pending.Id}/return", content)
+            .ShouldFailAsync(HttpStatusCode.UnsupportedMediaType, "unsupported_media_type");
+    }
+
     [Fact]
     public async Task Client_cannot_choose_the_approved_snapshot()
     {
