@@ -17,6 +17,7 @@ namespace CountrySubmission.Submissions.Infrastructure.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("submissions")
                 .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
@@ -74,7 +75,7 @@ namespace CountrySubmission.Submissions.Infrastructure.Data.Migrations
 
                     b.HasIndex("SubmissionId", "SnapshotId");
 
-                    b.ToTable("AuditEntries", null, t =>
+                    b.ToTable("AuditEntries", "submissions", t =>
                         {
                             t.HasCheckConstraint("CK_AuditEntries_Action", "\"Action\" IN ('SubmissionCreated', 'DocumentUploaded', 'DocumentReplaced', 'ReviewerAssigned', 'ReviewerReassigned', 'SubmittedForReview', 'ResubmittedForReview', 'Approved', 'ReturnedForRevision', 'WithdrawnFromReview', 'DistributionCompleted')");
 
@@ -105,7 +106,7 @@ namespace CountrySubmission.Submissions.Infrastructure.Data.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("Countries", (string)null);
+                    b.ToTable("Countries", "submissions");
                 });
 
             modelBuilder.Entity("CountrySubmission.Submissions.Domain.DecisionAttempt", b =>
@@ -166,7 +167,7 @@ namespace CountrySubmission.Submissions.Infrastructure.Data.Migrations
                         .IsUnique()
                         .HasFilter("\"Outcome\" = 'Pending'");
 
-                    b.ToTable("DecisionAttempts", null, t =>
+                    b.ToTable("DecisionAttempts", "submissions", t =>
                         {
                             t.HasCheckConstraint("CK_DecisionAttempts_AttemptNumber", "\"AttemptNumber\" > 0");
 
@@ -207,7 +208,7 @@ namespace CountrySubmission.Submissions.Infrastructure.Data.Migrations
 
                     b.HasIndex("SubmissionId", "ApprovedSnapshotId");
 
-                    b.ToTable("Distributions", (string)null);
+                    b.ToTable("Distributions", "submissions");
                 });
 
             modelBuilder.Entity("CountrySubmission.Submissions.Domain.DocumentSnapshot", b =>
@@ -258,7 +259,7 @@ namespace CountrySubmission.Submissions.Infrastructure.Data.Migrations
                     b.HasIndex("SubmissionId", "Version")
                         .IsUnique();
 
-                    b.ToTable("DocumentSnapshots", null, t =>
+                    b.ToTable("DocumentSnapshots", "submissions", t =>
                         {
                             t.HasCheckConstraint("CK_DocumentSnapshots_Content", "octet_length(\"Content\") = \"FileSize\" AND \"FileSize\" BETWEEN 1 AND 10485760");
 
@@ -307,7 +308,7 @@ namespace CountrySubmission.Submissions.Infrastructure.Data.Migrations
 
                     b.HasIndex("UpdatedBy");
 
-                    b.ToTable("DraftDocuments", null, t =>
+                    b.ToTable("DraftDocuments", "submissions", t =>
                         {
                             t.HasCheckConstraint("CK_DraftDocuments_Content", "octet_length(\"Content\") = \"FileSize\" AND \"FileSize\" BETWEEN 1 AND 10485760");
                         });
@@ -330,7 +331,7 @@ namespace CountrySubmission.Submissions.Infrastructure.Data.Migrations
 
                     b.HasIndex("CountryId");
 
-                    b.ToTable("Recipients", (string)null);
+                    b.ToTable("Recipients", "submissions");
                 });
 
             modelBuilder.Entity("CountrySubmission.Submissions.Domain.Submission", b =>
@@ -390,7 +391,7 @@ namespace CountrySubmission.Submissions.Infrastructure.Data.Migrations
 
                     b.HasIndex("Id", "CurrentDecisionAttemptId");
 
-                    b.ToTable("Submissions", null, t =>
+                    b.ToTable("Submissions", "submissions", t =>
                         {
                             t.HasCheckConstraint("CK_Submissions_ApprovedSnapshot", "(\"Status\" IN ('Approved', 'Completed')) = (\"ApprovedSnapshotId\" IS NOT NULL)");
 
@@ -414,7 +415,7 @@ namespace CountrySubmission.Submissions.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users", "submissions");
                 });
 
             modelBuilder.Entity("CountrySubmission.Submissions.Domain.UserCountryRole", b =>
@@ -433,7 +434,7 @@ namespace CountrySubmission.Submissions.Infrastructure.Data.Migrations
 
                     b.HasIndex("CountryId", "Role");
 
-                    b.ToTable("UserCountryRoles", null, t =>
+                    b.ToTable("UserCountryRoles", "submissions", t =>
                         {
                             t.HasCheckConstraint("CK_UserCountryRoles_Role", "\"Role\" IN ('Editor', 'Reviewer')");
                         });

@@ -49,7 +49,11 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public async Task<int> ExecuteSqlAsync(string sql)
     {
-        await using var connection = new NpgsqlConnection(_container.GetConnectionString());
+        var connectionString = new NpgsqlConnectionStringBuilder(_container.GetConnectionString())
+        {
+            SearchPath = SubmissionDbContext.Schema
+        };
+        await using var connection = new NpgsqlConnection(connectionString.ConnectionString);
         await connection.OpenAsync();
         await using var command = new NpgsqlCommand(sql, connection);
         return await command.ExecuteNonQueryAsync();

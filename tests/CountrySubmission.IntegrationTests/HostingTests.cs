@@ -40,6 +40,20 @@ public sealed class HostingTests(ApiFixture fixture) : IntegrationTest(fixture)
         Assert.False(await Fixture.QueryDbAsync(db => Task.FromResult(db.Database.HasPendingModelChanges())));
 
     [Fact]
+    public async Task All_database_objects_are_in_the_schema_of_the_application()
+    {
+        var objectsInPublicSchema = await Fixture.QueryDbAsync(db => db.Database
+            .SqlQuery<int>($"""
+                SELECT (
+                    (SELECT count(*) FROM pg_class WHERE relnamespace = 'public'::regnamespace) +
+                    (SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace))::int AS "Value"
+                """)
+            .SingleAsync());
+
+        Assert.Equal(0, objectsInPublicSchema);
+    }
+
+    [Fact]
     public async Task Demo_data_can_be_seeded_repeatedly()
     {
         static Task<int> CountDemoUsers(SubmissionDbContext db) =>

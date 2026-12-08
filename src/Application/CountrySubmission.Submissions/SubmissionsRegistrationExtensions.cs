@@ -18,7 +18,9 @@ public static class SubmissionsRegistrationExtensions
             configuration.RegisterServicesFromAssembly(typeof(SubmissionsRegistrationExtensions).Assembly));
 
         services.AddDbContext<SubmissionDbContext>((provider, options) =>
-            options.UseNpgsql(provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ConnectionString));
+            options.UseNpgsql(
+                provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ConnectionString,
+                SubmissionDbContext.ConfigureNpgsql));
         services.AddHealthChecks().AddDbContextCheck<SubmissionDbContext>("database");
 
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<SubmissionDbContext>());

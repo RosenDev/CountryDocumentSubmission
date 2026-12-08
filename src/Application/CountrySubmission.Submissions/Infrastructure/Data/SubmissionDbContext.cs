@@ -3,13 +3,17 @@ using CountrySubmission.Submissions.Contracts.Models;
 using CountrySubmission.Submissions.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
 
 namespace CountrySubmission.Submissions.Infrastructure.Data;
 
 internal sealed class SubmissionDbContext(DbContextOptions<SubmissionDbContext> options)
     : DbContext(options), IUnitOfWork
 {
+    public const string Schema = "submissions";
+
     public DbSet<Country> Countries => Set<Country>();
 
     public DbSet<User> Users => Set<User>();
@@ -52,8 +56,14 @@ internal sealed class SubmissionDbContext(DbContextOptions<SubmissionDbContext> 
         }
     }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+    public static void ConfigureNpgsql(NpgsqlDbContextOptionsBuilder options) =>
+        options.MigrationsHistoryTable(HistoryRepository.DefaultTableName, Schema);
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(SubmissionDbContext).Assembly);
+    }
 
     private static bool IsConcurrencyConflict(Exception exception) =>
         exception is DbUpdateConcurrencyException

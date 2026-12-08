@@ -150,6 +150,7 @@ erDiagram
     Recipients ||--o{ Distributions : receives
 ```
 
+- All objects are in the `submissions` schema, including the migration history.
 - Composite foreign keys guarantee that snapshots and attempts belong to the same submission.
 - A partial unique index allows a single pending attempt per submission.
 - Check constraints protect the consistency of statuses, outcomes and document size.

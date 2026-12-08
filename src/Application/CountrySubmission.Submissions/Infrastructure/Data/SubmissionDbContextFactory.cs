@@ -10,6 +10,6 @@ internal sealed class SubmissionDbContextFactory : IDesignTimeDbContextFactory<S
         var connectionString = Environment.GetEnvironmentVariable("Database__ConnectionString") ?? "Host=localhost";
 
         return new SubmissionDbContext(
-            new DbContextOptionsBuilder<SubmissionDbContext>().UseNpgsql(connectionString).Options);
+            new DbContextOptionsBuilder<SubmissionDbContext>().UseNpgsql(connectionString, SubmissionDbContext.ConfigureNpgsql).Options);
     }
 }
