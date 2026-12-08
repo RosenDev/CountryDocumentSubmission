@@ -16,21 +16,6 @@ internal sealed class GetSubmissionQueryHandler(
     ICurrentUser currentUser)
     : IRequestHandler<GetSubmissionQuery, SubmissionDetailsDto>
 {
-    private static readonly WorkflowAction[] EditorActions =
-    [
-        WorkflowAction.UploadDocument,
-        WorkflowAction.AssignReviewer,
-        WorkflowAction.SubmitForReview,
-        WorkflowAction.WithdrawFromReview,
-        WorkflowAction.CompleteDistribution
-    ];
-
-    private static readonly WorkflowAction[] ReviewerActions =
-    [
-        WorkflowAction.Approve,
-        WorkflowAction.ReturnForRevision
-    ];
-
     public async Task<SubmissionDetailsDto> Handle(GetSubmissionQuery query, CancellationToken cancellationToken)
     {
         await access.EnsureCanReadAsync(query.SubmissionId, SubmissionOperation.Read, cancellationToken);
@@ -38,12 +23,13 @@ internal sealed class GetSubmissionQueryHandler(
         var model = await submissions.FindDetailsAsync(query.SubmissionId, cancellationToken)
             ?? throw new ResourceNotFoundException(nameof(Submission));
 
-        var isReviewer = model.Submission.AssignedReviewerId == currentUser.Id;
-        var actions = (isReviewer ? ReviewerActions : EditorActions)
-            .Where(action => IsAvailable(model, action))
+        var role = SubmissionPermissions.GetRole(currentUser.Id, model.Submission.AssignedReviewerId);
+        var canReadDraft = SubmissionPermissions.IsPermitted(role, SubmissionOperation.ReadDraftDocument);
+        var actions = Enum.GetValues<WorkflowAction>()
+            .Where(action => SubmissionPermissions.IsPermitted(role, action) && IsAvailable(model, action))
             .ToList();
 
-        return model.ToDetailsDto(isReviewer ? null : model.DraftDocument, actions);
+        return model.ToDetailsDto(canReadDraft ? model.DraftDocument : null, actions);
     }
 
     private static bool IsAvailable(SubmissionReadModel model, WorkflowAction action) =>

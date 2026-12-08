@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Http;
+
 namespace CountrySubmission.Common.Infrastructure.Exceptions;
 
 public static class ErrorCodes
@@ -16,4 +18,16 @@ public static class ErrorCodes
     public const string UnsupportedDocumentFormat = "unsupported_document_format";
     public const string InternalError = "internal_error";
     public const string Unknown = "error";
+
+    public static string FromStatusCode(int? status) => status switch
+    {
+        StatusCodes.Status400BadRequest => InvalidRequest,
+        StatusCodes.Status401Unauthorized => Unauthenticated,
+        StatusCodes.Status403Forbidden => Forbidden,
+        StatusCodes.Status404NotFound => NotFound,
+        StatusCodes.Status405MethodNotAllowed => MethodNotAllowed,
+        StatusCodes.Status413PayloadTooLarge => RequestTooLarge,
+        StatusCodes.Status415UnsupportedMediaType => UnsupportedMediaType,
+        _ => Unknown
+    };
 }
